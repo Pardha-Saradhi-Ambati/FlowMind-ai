@@ -30,7 +30,7 @@ export function isValidWorkflow(obj: any): obj is Workflow {
     if (!obj.trigger || typeof obj.trigger !== "object") return false;
     if (typeof obj.trigger.type !== "string") return false;
     
-    const validTriggerTypes = ['file_upload', 'schedule', 'webhook', 'email', 'manual'];
+    const validTriggerTypes = ['file_upload', 'schedule', 'webhook', 'email', 'manual', 'trigger'];
     if (!validTriggerTypes.includes(obj.trigger.type)) return false;
     
     if (obj.trigger.configuration !== undefined && typeof obj.trigger.configuration !== "object") return false;

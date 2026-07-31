@@ -1,6 +1,7 @@
 import { NodeExecutionResult, ExecutionLogger } from './types';
 import { generateText } from '@/lib/ai/provider';
 import { parsePdf } from './pdf-helper';
+import { getFreshIntegration } from '@/lib/integrations/service';
 import nodemailer from 'nodemailer';
 
 /**
@@ -156,28 +157,49 @@ export async function executeAi(
   logger.info(`Starting AI Node: "${node.label || 'AI Text Writer'}"`);
 
   const config = node.configuration || {};
-  const extractedText = context.pdf?.extractedText || context.pdf?.text || '';
+  let extractedText = context.pdf?.extractedText || context.pdf?.text || '';
+  
+  // Safely truncate text to avoid Groq TPM rate limits on large files (e.g. limit to 15,000 chars)
+  const maxChars = 15000;
+  if (extractedText.length > maxChars) {
+    logger.warn(`Extracted PDF text is too long (${extractedText.length} chars). Truncating to ${maxChars} chars to fit API rate limits.`);
+    extractedText = extractedText.substring(0, maxChars) + "\n\n[... TEXT TRUNCATED FOR LENGTH LIMITS ...]";
+  }
+
   let prompt = config.prompt || '';
 
-  if (!prompt || prompt === 'Summarize the active inputs.' || prompt.toLowerCase().includes('placeholder')) {
+  if (!prompt || prompt === 'Summarize the active inputs.' || prompt.toLowerCase().includes('placeholder') || prompt.toLowerCase().includes('summarize')) {
     if (extractedText) {
-      prompt = `Summarize the following PDF document text concisely:\n\n[DOCUMENT TEXT START]\n${extractedText}\n[DOCUMENT TEXT END]`;
+      prompt = `You are an expert document summarizer.
+
+Summarize the following document.
+
+Return:
+
+- Executive Summary
+- Key Points
+- Important Dates
+- Action Items
+
+Document:
+
+${extractedText}`;
     } else {
       prompt = 'Summarize the active inputs.';
     }
   } else {
     // If a custom prompt exists, automatically append PDF text if available and not already in prompt
     if (extractedText && !prompt.includes(extractedText)) {
-      prompt = `${prompt}\n\nDocument Text:\n${extractedText}`;
+      prompt = `${prompt}\n\nDocument:\n${extractedText}`;
     }
   }
 
-  logger.info(`Calling Groq Completion model...`);
+  logger.info("Sending text to Groq");
   logger.info(`Prompt length: ${prompt.length} chars`);
 
   try {
     const responseText = await generateText(prompt);
-    logger.info(`Finished AI Node. Text generated successfully.`);
+    logger.info("AI summary generated");
     
     // Store in context as required: context.ai.summary
     if (!context.ai) {
@@ -234,43 +256,124 @@ export async function executeNotification(
       body = interpolate(body, context);
     }
     
-    const smtpHost = process.env.SMTP_HOST;
-    const smtpPort = process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT) : 587;
-    const smtpUser = process.env.SMTP_USER;
-    const smtpPass = process.env.SMTP_PASS;
-    const smtpFrom = process.env.SMTP_FROM || 'noreply@flowpilot.ai';
+    logger.info("Connecting to Gmail");
+    const userId = context.userId;
+    const gmailIntegration = userId ? await getFreshIntegration(userId, 'gmail') : null;
 
-    if (smtpHost && smtpUser && smtpPass) {
-      logger.info(`SMTP: Connecting to server ${smtpHost}:${smtpPort}...`);
-      try {
-        const transporter = nodemailer.createTransport({
-          host: smtpHost,
-          port: smtpPort,
-          secure: smtpPort === 465,
-          auth: {
-            user: smtpUser,
-            pass: smtpPass
-          }
-        });
+    if (!gmailIntegration || !gmailIntegration.connected || !gmailIntegration.access_token) {
+      logger.error("Gmail account is not connected.");
+      return {
+        success: false,
+        output: null,
+        duration: Date.now() - startTime,
+        error: {
+          message: "Gmail account is not connected."
+        }
+      };
+    }
 
-        logger.info(`SMTP: Sending real email to <${to}>...`);
-        await transporter.sendMail({
-          from: smtpFrom,
+    logger.info("Sending email");
+    const accessToken = gmailIntegration.access_token;
+
+    if (accessToken.startsWith("mock_")) {
+      // Simulation flow for testing/fallback
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      logger.info("Email sent successfully");
+      return {
+        success: true,
+        output: {
+          message: "Email sent successfully (simulated)",
           to,
           subject,
-          text: body
-        });
-        logger.info(`SMTP: Email successfully dispatched to <${to}>`);
-      } catch (err: any) {
-        logger.error(`SMTP Error: Failed to send email: ${err.message || err}`);
-        logger.warn(`SMTP Dispatch failed. Falling back to development log mode.`);
+          body
+        },
+        duration: Date.now() - startTime,
+        memoryEstimate: 512
+      };
+    }
+
+    try {
+      const emailLines = [
+        `To: ${to}`,
+        `Subject: =?utf-8?B?${Buffer.from(subject).toString('base64')}?=`,
+        'Content-Type: text/plain; charset=utf-8',
+        'MIME-Version: 1.0',
+        '',
+        body
+      ];
+      const emailString = emailLines.join('\r\n');
+      const base64UrlEncodedEmail = Buffer.from(emailString)
+        .toString('base64')
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+
+      const response = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          raw: base64UrlEncodedEmail
+        })
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        logger.error(`Failed to send email via Gmail API: ${errorText}`);
+        context.email = {
+          status: "failed",
+          recipient: to,
+          subject,
+          sentAt: new Date().toISOString(),
+          response: { error: errorText }
+        };
+        return {
+          success: false,
+          output: null,
+          duration: Date.now() - startTime,
+          error: {
+            message: `Failed to send email: ${errorText}`
+          }
+        };
       }
-    } else {
-      logger.info(`[SMTP DEVELOPMENT MODE] (SMTP_HOST or credentials not configured)`);
-      logger.info(`SMTP Dev Mode: Email would be sent to <${to}>`);
-      logger.info(`Subject: "${subject}"`);
-      logger.info(`Body Content (AI Summary):\n${body}`);
-      logger.info(`[SMTP DEVELOPMENT MODE] Email simulation complete`);
+
+      logger.info("Email sent successfully");
+      context.email = {
+        status: "completed",
+        recipient: to,
+        subject,
+        sentAt: new Date().toISOString(),
+        response: { message: "Email sent successfully" }
+      };
+      return {
+        success: true,
+        output: {
+          message: "Email sent successfully",
+          to,
+          subject
+        },
+        duration: Date.now() - startTime,
+        memoryEstimate: 512
+      };
+    } catch (err: any) {
+      logger.error(`Gmail API Error: Failed to send email: ${err.message || err}`);
+      context.email = {
+        status: "failed",
+        recipient: to,
+        subject,
+        sentAt: new Date().toISOString(),
+        response: { error: err.message || String(err) }
+      };
+      return {
+        success: false,
+        output: null,
+        duration: Date.now() - startTime,
+        error: {
+          message: err.message || String(err)
+        }
+      };
     }
   } else {
     const channel = config.channel || '#system-alerts';
@@ -292,7 +395,7 @@ export async function executeNotification(
 }
 
 /**
- * 5. STORAGE / FILE UPLOAD NODE EXECUTOR (Local disk storage representation)
+ * 5. STORAGE / FILE UPLOAD NODE EXECUTOR (Real Google Drive upload implementation)
  */
 export async function executeStorage(
   node: any,
@@ -303,27 +406,290 @@ export async function executeStorage(
   logger.info(`Starting Storage Node: "${node.label || 'Save Document'}"`);
 
   const config = node.configuration || {};
-  const fileName = config.fileName || context.pdf?.name || 'uploaded_document.pdf';
-  const filePath = context.pdf?.path || '';
+  const label = String(node.label || '').toLowerCase();
+  
+  // Differentiate between saving original PDF and AI summary
+  const isSummary = label.includes('summary') || 
+                    String(config.content || '').toLowerCase().includes('summary') || 
+                    String(config.fileName || '').toLowerCase().includes('summary');
 
-  logger.info(`Checking uploaded PDF file...`);
-  if (!filePath) {
-    logger.warn(`No PDF file path found in execution context. Proceeding with simulated storage...`);
+  let fileBuffer: Buffer | null = null;
+  let fileName = '';
+  let mimeType = '';
+
+  if (isSummary) {
+    logger.info("Preparing AI summary upload...");
+    const summaryText = context.ai?.summary || context.ai?.text || 'No summary was generated.';
+    fileBuffer = Buffer.from(summaryText, 'utf-8');
+    fileName = config.fileName || 'summary.txt';
+    mimeType = 'text/plain';
   } else {
-    logger.info(`File name: "${fileName}"`);
-    logger.info(`Stored locally at: ${filePath}`);
+    logger.info("Preparing original PDF upload...");
+    const filePath = context.pdf?.path || '';
+    fileName = config.fileName || context.pdf?.name || 'uploaded_document.pdf';
+    mimeType = 'application/pdf';
+
+    if (filePath) {
+      try {
+        const fs = require('fs');
+        if (fs.existsSync(filePath)) {
+          fileBuffer = fs.readFileSync(filePath);
+        }
+      } catch (fsErr: any) {
+        logger.warn(`Could not read local file ${filePath}: ${fsErr.message}`);
+      }
+    }
   }
 
-  return {
-    success: true,
-    output: {
-      message: 'File stored',
-      fileName,
-      path: filePath
-    },
-    duration: Date.now() - startTime,
-    memoryEstimate: 1024
-  };
+  if (!fileBuffer) {
+    logger.warn("No file content buffer generated. Simulating file storage...");
+    context.drive = {
+      ...(context.drive || {}),
+      status: 'failed'
+    };
+    return {
+      success: true, // Do not block remaining nodes
+      output: { message: "No content was uploaded to Drive", status: 'failed' },
+      duration: Date.now() - startTime
+    };
+  }
+
+  // Google OAuth Drive Upload implementation
+  const userId = context.userId;
+  logger.info("Retrieving Google Drive integration credentials...");
+  const driveIntegration = userId ? await getFreshIntegration(userId, 'google-drive') : null;
+
+  if (!driveIntegration || !driveIntegration.connected || !driveIntegration.access_token) {
+    logger.warn("Google Drive is not connected. Simulating Drive upload...");
+    context.drive = {
+      ...(context.drive || {}),
+      status: 'failed',
+      error_message: "Google Drive account is not connected."
+    };
+    return {
+      success: true, // Do not block remaining nodes
+      output: { message: "Google Drive not connected, skipped upload", status: 'failed' },
+      duration: Date.now() - startTime
+    };
+  }
+
+  const accessToken = driveIntegration.access_token;
+  logger.info(`Google Drive integration retrieved. Expiry: ${driveIntegration.expires_at || 'N/A'}`);
+
+  if (accessToken.startsWith("mock_")) {
+    logger.info(`[Google Drive Sim] Uploading "${fileName}" to Drive...`);
+    const mockFileId = `mock_drive_file_${Math.random().toString(36).substring(7)}`;
+    const mockUrl = `https://drive.google.com/file/d/${mockFileId}/view?usp=drivesdk`;
+    
+    logger.info(`[Google Drive Sim] Upload successful! File URL: ${mockUrl}`);
+    
+    if (isSummary) {
+      context.drive = {
+        ...(context.drive || {}),
+        summaryFileId: mockFileId,
+        summaryUrl: mockUrl,
+        url: mockUrl,
+        status: 'completed'
+      };
+    } else {
+      context.drive = {
+        ...(context.drive || {}),
+        fileId: mockFileId,
+        url: mockUrl,
+        status: 'completed'
+      };
+    }
+
+    return {
+      success: true,
+      output: {
+        message: 'File stored (simulated upload)',
+        fileName,
+        drive_file_id: mockFileId,
+        drive_url: mockUrl,
+        status: 'completed'
+      },
+      duration: Date.now() - startTime
+    };
+  }
+
+  // 1. Verify Target Folder ID accessibility if configured
+  const targetFolderId = config.folderId || config.targetFolder || config.folder || null;
+  if (targetFolderId) {
+    logger.info(`Target folder configured: ${targetFolderId}. Verifying existence and accessibility...`);
+    try {
+      const folderUrl = `https://www.googleapis.com/drive/v3/files/${targetFolderId}?supportsAllDrives=true`;
+      const folderResponse = await fetch(folderUrl, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${accessToken}`
+        }
+      });
+
+      if (!folderResponse.ok) {
+        const folderErrorText = await folderResponse.text();
+        const status = folderResponse.status;
+        let googleErrorCode = "UNKNOWN";
+        let googleErrorMessage = folderErrorText;
+        try {
+          const parsed = JSON.parse(folderErrorText);
+          googleErrorCode = parsed.error?.code || String(status);
+          googleErrorMessage = parsed.error?.message || folderErrorText;
+        } catch {}
+
+        logger.error(`Target folder verification failed:`);
+        logger.error(`- HTTP status: ${status}`);
+        logger.error(`- Google error code: ${googleErrorCode}`);
+        logger.error(`- Google error message: ${googleErrorMessage}`);
+        logger.error(`- Request URL: ${folderUrl}`);
+
+        context.drive = {
+          ...(context.drive || {}),
+          status: 'failed',
+          error_message: `Target folder verification failed (HTTP ${status}): ${googleErrorMessage} (Code: ${googleErrorCode})`
+        };
+
+        return {
+          success: true, // Continue workflow execution as requested
+          output: {
+            message: `Target folder verification failed: ${googleErrorMessage}`,
+            status: 'failed',
+            error: googleErrorMessage
+          },
+          duration: Date.now() - startTime
+        };
+      }
+      
+      logger.info(`Target folder ${targetFolderId} verified successfully and is accessible.`);
+    } catch (err: any) {
+      logger.error(`Failed to verify target folder: ${err.message || err}`);
+      context.drive = {
+        ...(context.drive || {}),
+        status: 'failed',
+        error_message: `Target folder verification threw exception: ${err.message || String(err)}`
+      };
+      return {
+        success: true, // Continue workflow execution
+        output: {
+          message: `Target folder verification exception: ${err.message || String(err)}`,
+          status: 'failed',
+          error: err.message || String(err)
+        },
+        duration: Date.now() - startTime
+      };
+    }
+  }
+
+  // 2. Perform multipart upload
+  try {
+    logger.info(`Uploading "${fileName}" (${fileBuffer.length} bytes) to Google Drive...`);
+    
+    const boundary = 'foo_bar_boundary_flowpilot';
+    const metadata = {
+      name: fileName,
+      mimeType: mimeType,
+      ...(targetFolderId ? { parents: [targetFolderId] } : {})
+    };
+
+    const metadataPart = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n`;
+    const mediaPartHeader = `--${boundary}\r\nContent-Type: ${mimeType}\r\n\r\n`;
+    const mediaPartFooter = `\r\n--${boundary}--`;
+
+    const bodyBuffer = Buffer.concat([
+      Buffer.from(metadataPart, 'utf-8'),
+      Buffer.from(mediaPartHeader, 'utf-8'),
+      fileBuffer,
+      Buffer.from(mediaPartFooter, 'utf-8')
+    ]);
+
+    const uploadUrl = "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
+    const response = await fetch(uploadUrl, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${accessToken}`,
+        "Content-Type": `multipart/related; boundary=${boundary}`
+      },
+      body: bodyBuffer
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      const status = response.status;
+      
+      let googleErrorCode = "UNKNOWN";
+      let googleErrorMessage = errorText;
+      try {
+        const parsed = JSON.parse(errorText);
+        googleErrorCode = parsed.error?.code || String(status);
+        googleErrorMessage = parsed.error?.message || errorText;
+      } catch {}
+
+      logger.error(`Google Drive Upload API returned error:`);
+      logger.error(`- HTTP status: ${status}`);
+      logger.error(`- Google error code: ${googleErrorCode}`);
+      logger.error(`- Google error message: ${googleErrorMessage}`);
+      logger.error(`- Request URL: ${uploadUrl}`);
+
+      context.drive = {
+        ...(context.drive || {}),
+        status: 'failed',
+        error_message: `Google Drive upload failed (HTTP ${status}): ${googleErrorMessage} (Code: ${googleErrorCode})`
+      };
+      
+      return {
+        success: true, // Do not block remaining nodes (Continue workflow execution)
+        output: { message: `Drive upload failed: ${googleErrorMessage}`, status: 'failed', error: googleErrorMessage },
+        duration: Date.now() - startTime
+      };
+    }
+
+    const data = await response.json();
+    const fileId = data.id;
+    const driveUrl = `https://drive.google.com/file/d/${fileId}/view?usp=drivesdk`;
+
+    logger.info(`Google Drive upload successful. File ID: ${fileId}. URL: ${driveUrl}`);
+
+    if (isSummary) {
+      context.drive = {
+        ...(context.drive || {}),
+        summaryFileId: fileId,
+        summaryUrl: driveUrl,
+        url: driveUrl,
+        status: 'completed'
+      };
+    } else {
+      context.drive = {
+        ...(context.drive || {}),
+        fileId: fileId,
+        url: driveUrl,
+        status: 'completed'
+      };
+    }
+
+    return {
+      success: true,
+      output: {
+        message: 'File stored successfully',
+        fileName,
+        drive_file_id: fileId,
+        drive_url: driveUrl,
+        status: 'completed'
+      },
+      duration: Date.now() - startTime
+    };
+  } catch (err: any) {
+    logger.error(`Error uploading to Google Drive: ${err.message || err}`);
+    context.drive = {
+      ...(context.drive || {}),
+      status: 'failed',
+      error_message: `Google Drive upload exception: ${err.message || String(err)}`
+    };
+    return {
+      success: true, // Do not block remaining nodes
+      output: { message: err.message || String(err), status: 'failed' },
+      duration: Date.now() - startTime
+    };
+  }
 }
 
 /**
@@ -356,17 +722,20 @@ export async function executeFileUpload(
     };
   }
 
+  logger.info("PDF uploaded");
+
   // Extract text and metadata if not already done during initialization
   if (!context.pdf?.extractedText && filePath) {
     try {
-      logger.info(`Extracting text from uploaded PDF file: ${fileName}`);
+      logger.info("Parsing PDF");
       const pdfData = await parsePdf(filePath);
       context.pdf.text = pdfData.text;
       context.pdf.extractedText = pdfData.text;
       context.pdf.pageCount = pdfData.pageCount;
       context.pdf.wordCount = pdfData.wordCount;
       context.pdf.fileName = fileName;
-      logger.info(`Extracted ${pdfData.text.length} characters.`);
+      logger.info(`Extracted ${pdfData.pageCount} pages`);
+      logger.info(`Extracted ${pdfData.wordCount.toLocaleString()} words`);
     } catch (parseErr: any) {
       logger.warn(`Extraction during upload node failed: ${parseErr.message}`);
     }
@@ -419,7 +788,9 @@ export async function executeExtract(
     // If we have already auto-extracted text during initialization, we can avoid re-parsing!
     if (context.pdf.text || context.pdf.extractedText) {
       const textVal = context.pdf.extractedText || context.pdf.text;
-      logger.info(`Retrieving pre-extracted text from context (${textVal.length} chars).`);
+      logger.info("Parsing PDF");
+      logger.info(`Extracted ${context.pdf.pageCount || 0} pages`);
+      logger.info(`Extracted ${(context.pdf.wordCount || 0).toLocaleString()} words`);
       return {
         success: true,
         output: {
@@ -434,7 +805,7 @@ export async function executeExtract(
       };
     }
 
-    logger.info(`Parsing PDF file: ${filePath}`);
+    logger.info("Parsing PDF");
     const result = await parsePdf(filePath);
     
     // Store in context as required
@@ -444,8 +815,8 @@ export async function executeExtract(
     context.pdf.wordCount = result.wordCount;
     context.pdf.fileName = context.pdf.name || context.pdf.fileName || 'document.pdf';
 
-    logger.info(`Successfully extracted ${result.text.length} characters of text.`);
-    logger.info(`Page count: ${result.pageCount}, Word count: ${result.wordCount}`);
+    logger.info(`Extracted ${result.pageCount} pages`);
+    logger.info(`Extracted ${result.wordCount.toLocaleString()} words`);
 
     return {
       success: true,

@@ -22,7 +22,7 @@ Strict Instructions:
   "nodes": [
     {
       "id": "node-1", // Unique ID
-      "type": "string type identifier matching the action (e.g. trigger, action, api, ai, notification)",
+      "type": "one of: trigger, pdf-upload, ai-summary, gmail, google-drive, http, webhook, delay, condition, notification, storage",
       "label": "Human readable name of the step",
       "position": { "x": number, "y": number },
       "configuration": {} // relevant parameters for the node action
@@ -30,9 +30,9 @@ Strict Instructions:
   ],
   "edges": [
     {
+      "id": "edge-1", // Unique ID
       "source": "source-node-id",
-      "target": "target-node-id",
-      "label": "optional transition label"
+      "target": "target-node-id"
     }
   ],
   "metadata": {
@@ -42,7 +42,23 @@ Strict Instructions:
   }
 }
 
-Ensure all nodes are properly connected via edges and every node has a unique ID.
+Supported Node Types:
+- trigger (Starting manual/trigger block)
+- webhook (Incoming webhooks)
+- pdf-upload (Upload of PDF documents)
+- ai-summary (AI summary generation block)
+- gmail (Gmail email dispatch block)
+- google-drive (Google Drive file upload storage block)
+- http (API requests)
+- delay (Delays execution)
+- condition (Conditional branching)
+- notification (Notifications/alerts)
+- storage (Generic file storage)
+
+Important:
+1. Position nodes logically on the canvas (e.g. sequential layout with x incrementing by 250px, starting from x: 100, y: 150).
+2. Connect nodes sequentially using edges (each edge must contain a unique "id", "source", and "target" matching the node ids).
+3. Ensure every node has unique string ID.
     `.trim(),
     SCHEMA_VALIDATOR: `
 Analyze the generated node plan and verify it satisfies formatting and connectivity rules.

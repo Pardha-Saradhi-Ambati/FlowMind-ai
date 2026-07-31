@@ -144,3 +144,36 @@ export async function renameWorkflow(id: string, newName: string): Promise<Workf
 
     return data as WorkflowRecord;
 }
+
+/**
+ * Updates an existing workflow by its ID.
+ */
+export async function updateWorkflow(
+    id: string,
+    updates: Partial<WorkflowUpdate>
+): Promise<WorkflowRecord> {
+    if (!id) {
+        throw new Error("Workflow ID is required to update.");
+    }
+
+    const supabase = await createClient();
+
+    const updatePayload: WorkflowUpdate = {
+        ...updates,
+        updated_at: new Date().toISOString()
+    };
+
+    const { data, error } = await supabase
+        .from("workflows")
+        .update(updatePayload)
+        .eq("id", id)
+        .select()
+        .single();
+
+    if (error) {
+        console.error("Supabase update workflow error:", error);
+        throw new Error(`Unable to update workflow: ${error.message}`);
+    }
+
+    return data as WorkflowRecord;
+}

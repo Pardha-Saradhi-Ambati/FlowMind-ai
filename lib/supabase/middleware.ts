@@ -32,7 +32,22 @@ export async function updateSession(request: NextRequest) {
     // IMPORTANT: Avoid writing any logic between createServerClient and
     // supabase.auth.getUser(). A simple mistake can make it very
     // hard to debug issues with users being randomly logged out.
-    await supabase.auth.getUser();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    const protectedPaths = ["/workspace", "/runs", "/integrations", "/settings"];
+    const isProtected = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path));
+    
+    if (isProtected && !user) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/login";
+        return NextResponse.redirect(url);
+    }
+
+    if (request.nextUrl.pathname === "/login" && user) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/workspace";
+        return NextResponse.redirect(url);
+    }
 
     return supabaseResponse;
 }

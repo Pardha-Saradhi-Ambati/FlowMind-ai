@@ -37,6 +37,10 @@ import {
   Calendar,
   Layers,
   AlertTriangle,
+  Download,
+  ChevronDown,
+  ChevronUp,
+  HardDrive,
 } from 'lucide-react'
 
 // Define types for workspace
@@ -66,13 +70,15 @@ function getIconForNodeType(type: string) {
   const t = type.toLowerCase();
   if (t.includes('upload') || t.includes('file') || t.includes('pdf')) return FileText;
   if (t.includes('extract') || t.includes('text') || t.includes('ocr') || t.includes('scan')) return ScanText;
-  if (t.includes('ai') || t.includes('bot') || t.includes('gpt') || t.includes('llm') || t.includes('process')) return Bot;
-  if (t.includes('save') || t.includes('db') || t.includes('database') || t.includes('store') || t.includes('sheets')) return Save;
-  if (t.includes('notify') || t.includes('slack') || t.includes('alert') || t.includes('bell')) return BellRing;
+  if (t.includes('ai') || t.includes('bot') || t.includes('gpt') || t.includes('llm') || t.includes('process') || t.includes('summary')) return Bot;
+  if (t.includes('save') || t.includes('db') || t.includes('database') || t.includes('store') || t.includes('sheets') || t.includes('drive')) return HardDrive;
+  if (t.includes('slack') || t.includes('alert') || t.includes('bell') || t.includes('notify') || t.includes('notification')) return BellRing;
   if (t.includes('webhook') || t.includes('trigger') || t.includes('zap')) return Zap;
   if (t.includes('http') || t.includes('api') || t.includes('web') || t.includes('client')) return Globe;
-  if (t.includes('mail') || t.includes('email') || t.includes('message')) return Mail;
+  if (t.includes('mail') || t.includes('email') || t.includes('message') || t.includes('gmail')) return Mail;
   if (t.includes('schedule') || t.includes('cron') || t.includes('monday') || t.includes('calendar') || t.includes('time')) return Calendar;
+  if (t.includes('delay')) return Clock;
+  if (t.includes('condition')) return AlertTriangle;
   return Layers;
 }
 
@@ -157,22 +163,52 @@ const initialWorkflows: Workflow[] = [
 
 const suggestedPrompts = [
   {
-    title: 'Sync Shopify Orders',
-    desc: 'Add order rows to Google Sheets on payment.',
-    category: 'Payments',
-    prompt: 'When a new order is completed in Shopify, format the purchase details and append a row to my Google Sheets tracking spreadsheet, then send a Slack notification.',
-  },
-  {
-    title: 'Process Invoices',
-    desc: 'Extract PDF data and store it in database.',
+    title: 'Summarize Uploaded PDFs',
+    desc: 'Extract key metrics and write AI summaries.',
     category: 'Documents',
-    prompt: 'When an email is received with a PDF attachment containing "invoice" in the subject, extract the invoice text using AI, save key fields to Supabase, and alert the finance channel.',
+    prompt: 'When I upload a PDF, summarize it using AI, save it to Google Drive, and email me.',
   },
   {
-    title: 'Stripe Slack Alerts',
-    desc: 'Notify team of high-value Stripe subscriptions.',
+    title: 'Resume Analyzer',
+    desc: 'Extract applicant names, skills, and match score.',
+    category: 'Recruiting',
+    prompt: 'When a resume PDF is uploaded, parse it, use AI to extract the name, skills, and overall score, save it to Google Drive, and email a summary.',
+  },
+  {
+    title: 'Invoice Extractor',
+    desc: 'Read billing details, line items, and store them.',
+    category: 'Finance',
+    prompt: 'When an invoice PDF is uploaded, parse the invoice, extract the total amount and merchant name using AI, and email the results.',
+  },
+  {
+    title: 'Weekly Report',
+    desc: 'Generate a recurring weekly automation report.',
     category: 'Productivity',
-    prompt: 'Monitor Stripe for new successful subscriptions. If the subscription value is over $100, trigger a Slack channel celebration message and create a contact record in HubSpot.',
+    prompt: 'Generate a weekly report every Monday and send it to Slack.',
+  },
+  {
+    title: 'Backup to Google Drive',
+    desc: 'Upload files automatically to Drive.',
+    category: 'Storage',
+    prompt: 'When I upload a PDF, extract the text, and back up the document to Google Drive.',
+  },
+  {
+    title: 'Gmail Auto Responder',
+    desc: 'Filter emails and reply with templates.',
+    category: 'Email',
+    prompt: 'When a Gmail attachment arrives, summarize it and store it in Google Drive.',
+  },
+  {
+    title: 'Research Paper Summarizer',
+    desc: 'Synthesize long academic articles.',
+    category: 'Research',
+    prompt: 'When a research paper PDF is uploaded, extract the main arguments and save the summary to Google Drive.',
+  },
+  {
+    title: 'Medical Coding Assistant',
+    desc: 'Map clinical charts to coding schema.',
+    category: 'Healthcare',
+    prompt: 'When a medical chart PDF is uploaded, summarize the patient diagnosis and email it to the physician.',
   },
 ]
 
@@ -197,16 +233,23 @@ export default function WorkspaceClient({ user }: { user: any }) {
   const [isTesting, setIsTesting] = useState<boolean>(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [activeStep, setActiveStep] = useState<number>(-1)
+  const [isLogsExpanded, setIsLogsExpanded] = useState<boolean>(true)
+  const logsEndRef = useRef<HTMLDivElement>(null)
   const [testResult, setTestResult] = useState<{
     status: 'Success' | 'Failed'
     durationMs: number
-    logs: string[]
+    logs: any[]
     pdfName?: string | null
     pdfPageCount?: number | null
     pdfWordCount?: number | null
     aiSummary?: string | null
     error?: { message: string; stack?: string } | null
     failedNodeId?: string | null
+    driveUrl?: string | null
+    driveStatus?: string | null
+    emailStatus?: string | null
+    recipient?: string | null
+    subject?: string | null
   } | null>(null)
 
   const handleRunTest = async () => {
@@ -231,7 +274,7 @@ export default function WorkspaceClient({ user }: { user: any }) {
         formData.append('file', selectedFile)
       }
 
-      const response = await fetch(`/api/workflows/run/${selectedWorkflow.id}`, {
+      const response = await fetch(`/api/workflows/${selectedWorkflow.id}/run`, {
         method: 'POST',
         body: formData,
       })
@@ -269,7 +312,7 @@ export default function WorkspaceClient({ user }: { user: any }) {
         
         setTestResult({
           status: isCompleted ? 'Success' : 'Failed',
-          durationMs: data.run.durationMs || 0,
+          durationMs: data.run.durationMs || data.run.duration_ms || 0,
           logs: data.run.logs || [],
           pdfName: result.pdfName || outputs.pdf?.fileName || outputs.pdf?.name || null,
           pdfPageCount: result.pdfPageCount !== undefined && result.pdfPageCount !== null ? result.pdfPageCount : (outputs.pdf?.pageCount !== undefined ? outputs.pdf.pageCount : null),
@@ -277,6 +320,11 @@ export default function WorkspaceClient({ user }: { user: any }) {
           aiSummary: result.aiSummary || outputs.ai?.summary || null,
           error: result.error || null,
           failedNodeId: result.failedNodeId || null,
+          driveUrl: result.driveUrl || result.drive_url || outputs.drive?.url || null,
+          driveStatus: result.driveStatus || result.drive_status || outputs.drive?.status || null,
+          emailStatus: result.emailStatus || result.email_status || outputs.email?.status || null,
+          recipient: result.recipient || outputs.email?.recipient || null,
+          subject: result.subject || outputs.email?.subject || null
         })
       } else {
         setTestResult({
@@ -341,6 +389,55 @@ export default function WorkspaceClient({ user }: { user: any }) {
         };
         setSelectedWorkflow(mapped);
         setSelectedWorkflowJson(wf.workflow_json);
+
+        // Fetch and load latest run state automatically
+        try {
+          const latestRunRes = await fetch(`/api/workflows/${id}/latest-run`);
+          const latestRunData = await latestRunRes.json();
+          if (latestRunRes.ok && latestRunData.success && latestRunData.run) {
+            const runRecord = latestRunData.run;
+            const res = runRecord.result || {};
+            const outputs = res.outputs || {};
+            const isSuccess = runRecord.status === 'completed' || runRecord.status === 'success';
+            
+            setTestResult({
+              status: isSuccess ? 'Success' : 'Failed',
+              durationMs: runRecord.duration_ms || 0,
+              logs: runRecord.logs || [],
+              pdfName: runRecord.file_name || res.pdfName || outputs.pdf?.fileName || outputs.pdf?.name || null,
+              pdfPageCount: runRecord.page_count !== null && runRecord.page_count !== undefined ? runRecord.page_count : (res.page_count || res.pdfPageCount || null),
+              pdfWordCount: runRecord.word_count !== null && runRecord.word_count !== undefined ? runRecord.word_count : (res.word_count || res.pdfWordCount || null),
+              aiSummary: runRecord.summary || res.ai_summary || res.aiSummary || null,
+              error: runRecord.error_message ? { message: runRecord.error_message } : (res.error || null),
+              failedNodeId: res.failedNodeId || null,
+              driveUrl: runRecord.drive_url || res.drive_url || res.driveUrl || outputs.drive?.url || null,
+              driveStatus: runRecord.drive_status || res.drive_status || outputs.drive?.status || null,
+              emailStatus: runRecord.email_status || res.email_status || outputs.email?.status || null,
+              recipient: runRecord.recipient || res.recipient || outputs.email?.recipient || null,
+              subject: runRecord.subject || res.subject || outputs.email?.subject || null
+            });
+
+            // Set appropriate activeStep based on execution steps status
+            if (isSuccess) {
+              setActiveStep(mappedNodes.length);
+            } else {
+              const stepsArray = res.steps || [];
+              const failedIndex = stepsArray.findIndex((s: any) => s.status === 'failed');
+              if (failedIndex !== -1) {
+                setActiveStep(failedIndex);
+              } else {
+                setActiveStep(mappedNodes.length);
+              }
+            }
+          } else {
+            setTestResult(null);
+            setActiveStep(-1);
+          }
+        } catch (runErr) {
+          console.warn("Failed to load latest run details:", runErr);
+          setTestResult(null);
+          setActiveStep(-1);
+        }
       } else {
         setErrorMessage(data.error || "Failed to load workflow details from database.");
       }
@@ -412,6 +509,36 @@ export default function WorkspaceClient({ user }: { user: any }) {
 
     loadWorkflows();
   }, []);
+
+  // Auto scroll logs console to bottom
+  useEffect(() => {
+    if (isLogsExpanded && logsEndRef.current) {
+      logsEndRef.current.scrollIntoView({ behavior: 'smooth' })
+    }
+  }, [testResult?.logs, isLogsExpanded])
+
+  const handleDownloadLogs = () => {
+    if (!testResult || !testResult.logs) return
+    const formattedLogs = testResult.logs.map((log: any) => {
+      if (typeof log === 'string') return log;
+      if (log && typeof log === 'object') {
+        const time = log.timestamp 
+          ? new Date(log.timestamp).toLocaleTimeString("en-US", { hour12: false })
+          : new Date().toLocaleTimeString("en-US", { hour12: false });
+        return `[${time}] ${String(log.level || 'info').toUpperCase()}: ${log.message}`;
+      }
+      return String(log);
+    }).join('\n');
+
+    const blob = new Blob([formattedLogs], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `execution-logs-${selectedWorkflow?.id || 'run'}.txt`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
 
   // Auto-fill template prompt
   const handleSelectPrompt = (prompt: string) => {
@@ -542,6 +669,48 @@ export default function WorkspaceClient({ user }: { user: any }) {
     }
   }
 
+  const handleSaveWorkflowJson = async (updatedJson: any) => {
+    if (!selectedWorkflowId) return;
+    try {
+      const response = await fetch(`/api/workflows/${selectedWorkflowId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ workflow_json: updatedJson }),
+      });
+      const data = await response.json();
+      if (response.ok && data.success && data.workflow) {
+        // Update local workflows list state
+        setWorkflows((prev) =>
+          prev.map((w) => {
+            if (w.id === selectedWorkflowId) {
+              const wf = data.workflow;
+              const wjson = wf.workflow_json;
+              const mappedNodes = (wjson.nodes || []).map((n: any) => ({
+                label: n.label || n.type || 'Workflow Node',
+                icon: getIconForNodeType(n.type),
+                description: n.configuration?.description || n.configuration?.summary || `Configured ${n.type} action.`
+              }));
+              return {
+                ...w,
+                nodes: mappedNodes,
+              };
+            }
+            return w;
+          })
+        );
+        setSelectedWorkflowJson(updatedJson);
+        console.log("Workflow changes successfully autosaved to Supabase database.");
+      } else {
+        throw new Error(data.error || "Failed to save workflow changes.");
+      }
+    } catch (err: any) {
+      console.error("Save workflow error:", err);
+      setErrorMessage(err.message || "Failed to save edited workflow layout changes.");
+    }
+  };
+
   return (
     <div className="relative flex min-h-screen bg-background text-foreground transition-colors duration-300">
       {/* Background decorations */}
@@ -661,7 +830,13 @@ export default function WorkspaceClient({ user }: { user: any }) {
 
             {/* AI Prompt Card Section (Improvement 2 & 3) */}
             <div className="w-full md:w-[85%] mx-auto space-y-5">
-              <form onSubmit={handleGenerateWorkflow} className="space-y-4">
+              <form onSubmit={handleGenerateWorkflow} className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
+                <div className="flex items-center gap-2 border-b border-border pb-3 mb-2">
+                  <span className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <Sparkles className="size-4" />
+                  </span>
+                  <h2 className="text-lg font-bold text-foreground">AI Workflow Generator</h2>
+                </div>
                 <div className="relative rounded-2xl border border-border bg-card p-1 shadow-sm focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20 transition-all duration-300 focus-within:shadow-[0_0_20px_rgba(37,99,235,0.08)]">
                   <textarea
                     value={promptInput}
@@ -976,7 +1151,10 @@ export default function WorkspaceClient({ user }: { user: any }) {
 
                     <div className="h-[450px] w-full bg-[#0b1120] relative">
                       {selectedWorkflowJson ? (
-                        <FlowCanvas workflowJson={selectedWorkflowJson} />
+                        <FlowCanvas 
+                          workflowJson={selectedWorkflowJson} 
+                          onSave={handleSaveWorkflowJson} 
+                        />
                       ) : (
                         <div className="flex items-center justify-center h-full text-xs text-muted-foreground">
                           Loading Flow Builder...
@@ -1132,10 +1310,10 @@ export default function WorkspaceClient({ user }: { user: any }) {
                                       : 'text-slate-500'
                               }`}>
                                 {node.label}
-                                {stepStatus === 'executing' && ' (Executing...)'}
-                                {stepStatus === 'completed' && ' (Completed)'}
-                                {stepStatus === 'failed' && ' (Failed)'}
-                                {stepStatus === 'skipped' && ' (Skipped)'}
+                                {stepStatus === 'executing' && ' - ✔ Running'}
+                                {stepStatus === 'completed' && ' - ✔ Completed'}
+                                {stepStatus === 'failed' && ' - ✔ Failed'}
+                                {stepStatus === 'skipped' && ' - ✔ Skipped'}
                               </span>
                             </div>
                           )
@@ -1144,21 +1322,60 @@ export default function WorkspaceClient({ user }: { user: any }) {
 
                       {/* System Logs console */}
                       {testResult?.logs && testResult.logs.length > 0 && (
-                        <div className="border-t border-white/10 pt-3">
-                          <p className="text-[10px] font-bold text-slate-400 mb-1.5">Detailed System Logs:</p>
-                          <div className="max-h-36 overflow-y-auto space-y-1 scrollbar-thin scrollbar-thumb-white/10 text-[10px]">
-                            {testResult.logs.map((log, idx) => {
-                              let colorClass = "text-slate-300";
-                              if (log.includes("ERROR:")) colorClass = "text-destructive font-semibold";
-                              else if (log.includes("WARN:")) colorClass = "text-yellow-500/90";
-                              else if (log.includes("INFO:")) colorClass = "text-slate-400";
-                              return (
-                                <div key={idx} className={`leading-relaxed whitespace-pre-wrap ${colorClass}`}>
-                                  {log}
-                                </div>
-                              );
-                            })}
+                        <div className="border-t border-white/10 pt-3 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <button
+                              type="button"
+                              onClick={() => setIsLogsExpanded(!isLogsExpanded)}
+                              className="text-[10px] font-bold text-slate-400 flex items-center gap-1 hover:text-slate-200 transition-colors uppercase tracking-wide font-sans"
+                            >
+                              {isLogsExpanded ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />}
+                              Detailed System Logs
+                            </button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={handleDownloadLogs}
+                              className="h-6 px-2 text-[9px] border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 flex items-center gap-1 font-sans font-semibold"
+                            >
+                              <Download className="size-3" />
+                              Download Logs
+                            </Button>
                           </div>
+
+                          {isLogsExpanded && (
+                            <div className="max-h-36 overflow-y-auto space-y-1 scrollbar-thin scrollbar-thumb-white/10 text-[10px] bg-black/30 rounded-xl p-3 border border-white/5 font-mono">
+                              {testResult.logs.map((log, idx) => {
+                                let logText = "";
+                                let colorClass = "text-slate-300";
+                                
+                                if (typeof log === 'string') {
+                                  logText = log;
+                                } else if (log && typeof log === 'object') {
+                                  const time = log.timestamp 
+                                    ? new Date(log.timestamp).toLocaleTimeString("en-US", { hour12: false })
+                                    : new Date().toLocaleTimeString("en-US", { hour12: false });
+                                  const level = String(log.level || 'info').toUpperCase();
+                                  logText = `[${time}] ${level}: ${log.message}`;
+                                  
+                                  if (level === 'ERROR') colorClass = "text-destructive font-semibold";
+                                  else if (level === 'WARN') colorClass = "text-yellow-500/90";
+                                  else if (level === 'INFO') colorClass = "text-slate-400";
+                                }
+
+                                if (logText.includes("ERROR:")) colorClass = "text-destructive font-semibold";
+                                else if (logText.includes("WARN:")) colorClass = "text-yellow-500/90";
+                                else if (logText.includes("INFO:")) colorClass = "text-slate-400";
+
+                                return (
+                                  <div key={idx} className={`leading-relaxed whitespace-pre-wrap ${colorClass}`}>
+                                    {logText}
+                                  </div>
+                                );
+                              })}
+                              <div ref={logsEndRef} />
+                            </div>
+                          )}
                         </div>
                       )}
 
@@ -1204,6 +1421,63 @@ export default function WorkspaceClient({ user }: { user: any }) {
                               <p className="text-slate-200 font-bold mt-0.5">{testResult.pdfWordCount || 'N/A'}</p>
                             </div>
                           </div>
+
+                          {/* Integrations dispatch states */}
+                          {(testResult.driveStatus || testResult.emailStatus) && (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white/[0.02] border border-white/5 rounded-xl p-3 text-[11px]">
+                              {testResult.driveStatus && (
+                                <div className="space-y-1">
+                                  <span className="text-slate-500 font-medium flex items-center gap-1">
+                                    <HardDrive className="size-3 text-success" />
+                                    Google Drive Status
+                                  </span>
+                                  <p className="text-slate-200 font-bold flex items-center gap-2 mt-0.5">
+                                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold border ${
+                                      testResult.driveStatus === 'completed' 
+                                        ? 'bg-success/10 text-success border-success/20'
+                                        : 'bg-destructive/10 text-destructive border-destructive/20'
+                                    }`}>
+                                      {testResult.driveStatus.toUpperCase()}
+                                    </span>
+                                    {testResult.driveUrl && (
+                                      <a
+                                        href={testResult.driveUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-primary hover:text-primary/80 flex items-center gap-0.5 text-[10px] font-sans"
+                                      >
+                                        <ExternalLink className="size-3" />
+                                        Open Link
+                                      </a>
+                                    )}
+                                  </p>
+                                </div>
+                              )}
+                              {testResult.emailStatus && (
+                                <div className="space-y-1">
+                                  <span className="text-slate-500 font-medium flex items-center gap-1">
+                                    <Mail className="size-3 text-primary" />
+                                    Gmail Status
+                                  </span>
+                                  <p className="text-slate-200 font-bold mt-0.5">
+                                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold border ${
+                                      testResult.emailStatus === 'completed' 
+                                        ? 'bg-success/10 text-success border-success/20'
+                                        : 'bg-destructive/10 text-destructive border-destructive/20'
+                                    }`}>
+                                      {testResult.emailStatus.toUpperCase()}
+                                    </span>
+                                    {testResult.recipient && (
+                                      <span className="text-slate-400 text-[10px] ml-2 truncate max-w-[150px] inline-block align-bottom font-normal">
+                                        to: {testResult.recipient}
+                                      </span>
+                                    )}
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                          )}
+
                           <div className="bg-white/[0.02] border border-white/5 rounded-xl p-3.5 space-y-1.5">
                             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">AI Generated Summary</span>
                             <div className="text-[11px] text-slate-200 leading-relaxed bg-black/25 rounded-lg p-2.5 border border-white/5 whitespace-pre-wrap font-sans">

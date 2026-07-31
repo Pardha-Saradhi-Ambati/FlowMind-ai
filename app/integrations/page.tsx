@@ -12,6 +12,7 @@ export default async function IntegrationsPage() {
     }
 
     const driveIntegration = await getIntegration(user.id, "google-drive");
+    const gmailIntegration = await getIntegration(user.id, "gmail");
 
-    return <IntegrationsClient user={user} initialDriveIntegration={driveIntegration} />;
+    return <IntegrationsClient user={user} initialDriveIntegration={driveIntegration} initialGmailIntegration={gmailIntegration} />;
 }

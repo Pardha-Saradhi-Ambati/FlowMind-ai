@@ -68,6 +68,7 @@ export async function startWorkflowExecution(
   logger.info(`Loaded workflow "${workflow.name}" containing ${nodes.length} nodes.`);
 
   const context: Record<string, any> = {
+    userId,
     pdf: {
       path: fileDetails?.path || '',
       name: fileDetails?.name || '',
@@ -81,14 +82,16 @@ export async function startWorkflowExecution(
 
   // If a file was uploaded, try to parse it immediately to pre-populate context.pdf
   if (fileDetails && fileDetails.path) {
+    logger.info("PDF uploaded");
     try {
-      logger.info(`Auto-extracting text from uploaded PDF file: ${fileDetails.name}`);
+      logger.info("Parsing PDF");
       const pdfData = await parsePdf(fileDetails.path);
       context.pdf.text = pdfData.text;
       context.pdf.extractedText = pdfData.text;
       context.pdf.pageCount = pdfData.pageCount;
       context.pdf.wordCount = pdfData.wordCount;
-      logger.info(`Auto-extracted ${pdfData.text.length} characters.`);
+      logger.info(`Extracted ${pdfData.pageCount} pages`);
+      logger.info(`Extracted ${pdfData.wordCount.toLocaleString()} words`);
     } catch (parseErr: any) {
       logger.warn(`Auto-extraction failed. Node-level extraction will attempt to run. Error: ${parseErr.message}`);
     }
@@ -99,15 +102,23 @@ export async function startWorkflowExecution(
   let failureError = null;
 
   // 3. Sequential Node-by-Node Execution Loop
+  const steps: any[] = [];
   for (const node of nodes) {
     const nodeStartTime = Date.now();
+    const type = String(node.type || '').toLowerCase();
     
     try {
-      const type = String(node.type || '').toLowerCase();
       const executor = getExecutor(type);
       
       if (!executor) {
         logger.warn(`Node type "${node.type}" is unsupported. Skipping step...`);
+        steps.push({
+          nodeId: node.id,
+          label: node.label,
+          type: node.type,
+          status: 'skipped',
+          duration: 0
+        });
         continue;
       }
 
@@ -138,6 +149,15 @@ export async function startWorkflowExecution(
         result = await executor(interpolatedNode, context, logger);
       }
       
+      steps.push({
+        nodeId: node.id,
+        label: node.label,
+        type: node.type,
+        status: result.success ? 'completed' : 'failed',
+        duration: result.duration || (Date.now() - nodeStartTime),
+        error: result.error
+      });
+
       if (!result.success) {
         overallStatus = 'failed';
         failureNodeId = String(node.id || node.label);
@@ -154,6 +174,14 @@ export async function startWorkflowExecution(
       
       logger.info(`Node [${node.label}] succeeded in ${result.duration}ms.`);
     } catch (err: any) {
+      steps.push({
+        nodeId: node.id,
+        label: node.label,
+        type: node.type,
+        status: 'failed',
+        duration: Date.now() - nodeStartTime,
+        error: { message: err.message || String(err) }
+      });
       overallStatus = 'failed';
       failureNodeId = String(node.id || node.label);
       failureError = { message: err.message || String(err), stack: err.stack };
@@ -162,39 +190,132 @@ export async function startWorkflowExecution(
     }
   }
 
+  // For remaining nodes if execution stopped early, mark them as skipped
+  const executedIds = new Set(steps.map(s => s.nodeId));
+  for (const node of nodes) {
+    if (!executedIds.has(node.id)) {
+      steps.push({
+        nodeId: node.id,
+        label: node.label,
+        type: node.type,
+        status: 'skipped',
+        duration: 0
+      });
+    }
+  }
+
   const completedAt = new Date().toISOString();
   const durationMs = Date.now() - startTime;
   logger.info(`Workflow execution finished with status: ${overallStatus} in ${durationMs}ms`);
+
+  const pdfMetadata = context.pdf || {};
+  const aiMetadata = context.ai || {};
+  const driveMetadata = context.drive || {};
+  const emailMetadata = context.email || {};
+
+  const summary = aiMetadata.summary || aiMetadata.text || null;
+  const page_count = pdfMetadata.pageCount || null;
+  const word_count = pdfMetadata.wordCount || null;
+  const file_name = pdfMetadata.fileName || pdfMetadata.name || null;
+  
+  const drive_url = driveMetadata.url || null;
+  const drive_file_id = driveMetadata.fileId || null;
+  const drive_status = driveMetadata.status || null;
+  
+  const email_status = emailMetadata.status || null;
+  const recipient = emailMetadata.recipient || emailMetadata.to || null;
+  const subject = emailMetadata.subject || null;
+  const sent_at = emailMetadata.sentAt || null;
+  const provider_response = emailMetadata.response || null;
+  const error_message = failureError 
+    ? (failureError.message || String(failureError)) 
+    : (driveMetadata.error_message || emailMetadata.error_message || null);
 
   const logsPayload = logger.getLogs();
   const resultPayload = overallStatus === 'completed'
     ? { 
         success: true, 
-        pdfName: context.pdf?.fileName || context.pdf?.name || null,
-        pdfPageCount: context.pdf?.pageCount !== undefined ? context.pdf.pageCount : null,
-        pdfWordCount: context.pdf?.wordCount !== undefined ? context.pdf.wordCount : null,
-        aiSummary: context.ai?.summary || null,
+        steps,
+        // camelCase for frontend compatibility
+        pdfName: file_name,
+        pdfPageCount: page_count,
+        pdfWordCount: word_count,
+        aiSummary: summary,
+        driveUrl: drive_url,
+        driveFileId: drive_file_id,
+        driveStatus: drive_status,
+        emailStatus: email_status,
+        sentAt: sent_at,
+        // snake_case
+        filename: file_name,
+        page_count,
+        word_count,
+        ai_summary: summary,
+        drive_url,
+        drive_file_id,
+        drive_status,
+        email_status,
+        recipient,
+        subject,
+        sent_at,
+        provider_response,
+        error_message,
+        started_at: startedAt,
+        finished_at: completedAt,
+        duration: durationMs,
+        logs: logsPayload,
         outputs: context 
       }
     : { 
         success: false, 
-        pdfName: context.pdf?.fileName || context.pdf?.name || null,
+        steps,
+        pdfName: file_name,
+        filename: file_name,
         failedNodeId: failureNodeId, 
-        error: failureError 
+        error: failureError,
+        summary,
+        page_count,
+        word_count,
+        drive_url,
+        drive_file_id,
+        drive_status,
+        email_status,
+        recipient,
+        subject,
+        sent_at,
+        provider_response,
+        error_message
       };
 
   // 4. Update run history database record
   try {
+    logger.info("Saving workflow run");
     await updateRun(runId, {
       status: overallStatus,
       completed_at: completedAt,
+      finished_at: completedAt,
       duration_ms: durationMs,
       logs: logsPayload,
-      result: resultPayload
+      result: resultPayload,
+      summary,
+      page_count,
+      word_count,
+      file_name,
+      drive_url,
+      drive_file_id,
+      drive_status,
+      email_status,
+      recipient,
+      subject,
+      sent_at,
+      provider_response,
+      error_message
     });
   } catch (updateErr: any) {
     console.warn("Could not save execution update to database. Error:", updateErr.message);
   }
+
+  logger.info("Workflow completed");
 
   return {
     success: overallStatus === 'completed',

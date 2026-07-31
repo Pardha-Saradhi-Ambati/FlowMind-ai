@@ -52,12 +52,12 @@ export function SiteHeader() {
               {link.label}
             </a>
           ))}
-          <span className="flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground/70">
+          <a
+            href="#pricing"
+            className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
             Pricing
-            <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-              Soon
-            </span>
-          </span>
+          </a>
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">

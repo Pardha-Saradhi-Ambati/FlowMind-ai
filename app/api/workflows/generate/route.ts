@@ -8,10 +8,7 @@ export async function POST(request: Request) {
         // Authenticate the user using the existing server client
         const supabase = await createClient();
         const { data: { user } } = await supabase.auth.getUser();
-        console.log("========== AUTH DEBUG ==========");
-        console.log("User:", user);
-        console.log("User ID:", user?.id);
-        console.log("================================");
+
 
         if (!user) {
             return NextResponse.json(
@@ -43,18 +40,6 @@ export async function POST(request: Request) {
 
         // Save the successfully generated workflow to Supabase
         try {
-            console.log("========== BEFORE SAVE ==========");
-            console.log("Auth User ID:", user.id);
-
-            const { data: authData, error: authError } = await supabase.auth.getUser();
-
-            console.log("Auth check:", authData.user);
-            console.log("Auth error:", authError);
-            console.log("Workflow Name:", workflow.name);
-            console.log("Workflow Description:", workflow.description);
-            console.log("Workflow JSON:", workflow);
-            console.log("================================");
-
             const savedRecord = await saveWorkflow(
                 user.id,
                 workflow.name,
@@ -69,14 +54,12 @@ export async function POST(request: Request) {
                 workflowId: savedRecord.id,
                 workflow,
             });
-        } catch (dbError) {
-            console.error("========== DATABASE ERROR ==========");
+        } catch (dbError: any) {
+            console.error("========== DB ERROR ==========");
             console.error(dbError);
-            if (dbError instanceof Error) {
-                console.error("Message:", dbError.message);
-                console.error("Stack:", dbError.stack);
-            }
-            console.error("====================================");
+            console.error("Message:", dbError.message);
+            console.error("Stack:", dbError.stack);
+            console.error("==============================");
             return NextResponse.json(
                 { success: false, error: "Unable to save workflow." },
                 { status: 500 }

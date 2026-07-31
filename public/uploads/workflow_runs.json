@@ -1,0 +1,461 @@
+[
+  {
+    "id": "fallback-run-m78rny",
+    "created_at": "2026-07-31T12:34:55.680Z",
+    "workflow_id": "00744953-81b9-4bad-8e38-b622d6113622",
+    "user_id": "9fbc46a8-74e0-4d76-8c1a-13e7a9641cce",
+    "status": "completed",
+    "started_at": "2026-07-31T12:34:54.467Z",
+    "completed_at": "2026-07-31T12:35:43.576Z",
+    "duration_ms": 49109,
+    "logs": [
+      {
+        "timestamp": "2026-07-31T12:34:54.467Z",
+        "level": "info",
+        "message": "Starting Workflow Execution Engine v1.0"
+      },
+      {
+        "timestamp": "2026-07-31T12:34:55.683Z",
+        "level": "info",
+        "message": "Created run record. Run ID: fallback-run-m78rny"
+      },
+      {
+        "timestamp": "2026-07-31T12:34:56.370Z",
+        "level": "info",
+        "message": "Loaded workflow \"PDF Processor\" containing 4 nodes."
+      },
+      {
+        "timestamp": "2026-07-31T12:34:56.371Z",
+        "level": "info",
+        "message": "PDF uploaded"
+      },
+      {
+        "timestamp": "2026-07-31T12:34:56.371Z",
+        "level": "info",
+        "message": "Parsing PDF"
+      },
+      {
+        "timestamp": "2026-07-31T12:34:56.511Z",
+        "level": "info",
+        "message": "Extracted 2 pages"
+      },
+      {
+        "timestamp": "2026-07-31T12:34:56.512Z",
+        "level": "info",
+        "message": "Extracted 549 words"
+      },
+      {
+        "timestamp": "2026-07-31T12:34:56.513Z",
+        "level": "info",
+        "message": "Starting PDF Upload Node: \"Upload PDF\""
+      },
+      {
+        "timestamp": "2026-07-31T12:34:56.514Z",
+        "level": "info",
+        "message": "Checking uploaded PDF file..."
+      },
+      {
+        "timestamp": "2026-07-31T12:34:56.514Z",
+        "level": "info",
+        "message": "PDF uploaded"
+      },
+      {
+        "timestamp": "2026-07-31T12:34:56.515Z",
+        "level": "info",
+        "message": "File name: \"RUSHIKA CV Resume (1).pdf\""
+      },
+      {
+        "timestamp": "2026-07-31T12:34:56.515Z",
+        "level": "info",
+        "message": "Stored locally at: C:\\Users\\HP\\Downloads\\flow-pilot-ai (1)\\public\\uploads\\1785501294465-RUSHIKA_CV_Resume__1_.pdf"
+      },
+      {
+        "timestamp": "2026-07-31T12:34:56.516Z",
+        "level": "info",
+        "message": "Node [Upload PDF] succeeded in 3ms."
+      },
+      {
+        "timestamp": "2026-07-31T12:34:56.516Z",
+        "level": "info",
+        "message": "Starting AI Node: \"AI Summary\""
+      },
+      {
+        "timestamp": "2026-07-31T12:34:56.517Z",
+        "level": "info",
+        "message": "Sending text to Groq"
+      },
+      {
+        "timestamp": "2026-07-31T12:34:56.517Z",
+        "level": "info",
+        "message": "Prompt length: 4272 chars"
+      },
+      {
+        "timestamp": "2026-07-31T12:34:58.550Z",
+        "level": "info",
+        "message": "AI summary generated"
+      },
+      {
+        "timestamp": "2026-07-31T12:34:58.551Z",
+        "level": "info",
+        "message": "Node [AI Summary] succeeded in 2035ms."
+      },
+      {
+        "timestamp": "2026-07-31T12:34:58.553Z",
+        "level": "info",
+        "message": "Starting Storage Node: \"Save to Google Drive\""
+      },
+      {
+        "timestamp": "2026-07-31T12:34:58.553Z",
+        "level": "info",
+        "message": "Preparing original PDF upload..."
+      },
+      {
+        "timestamp": "2026-07-31T12:35:20.219Z",
+        "level": "info",
+        "message": "Uploading \"RUSHIKA CV Resume (1).pdf\" (199050 bytes) to Google Drive..."
+      },
+      {
+        "timestamp": "2026-07-31T12:35:38.365Z",
+        "level": "error",
+        "message": "Google Drive Upload API returned error: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Google Drive API has not been used in project 1094288196958 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.\",\n    \"errors\": [\n      {\n        \"message\": \"Google Drive API has not been used in project 1094288196958 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.\",\n        \"domain\": \"usageLimits\",\n        \"reason\": \"accessNotConfigured\",\n        \"extendedHelp\": \"https://console.developers.google.com\"\n      }\n    ],\n    \"status\": \"PERMISSION_DENIED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n        \"reason\": \"SERVICE_DISABLED\",\n        \"domain\": \"googleapis.com\",\n        \"metadata\": {\n          \"consumer\": \"projects/1094288196958\",\n          \"containerInfo\": \"1094288196958\",\n          \"serviceTitle\": \"Google Drive API\",\n          \"activationUrl\": \"https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958\",\n          \"service\": \"drive.googleapis.com\"\n        }\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.LocalizedMessage\",\n        \"locale\": \"en-US\",\n        \"message\": \"Google Drive API has not been used in project 1094288196958 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.\"\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.Help\",\n        \"links\": [\n          {\n            \"description\": \"Google developers console API activation\",\n            \"url\": \"https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958\"\n          }\n        ]\n      }\n    ]\n  }\n}\n"
+      },
+      {
+        "timestamp": "2026-07-31T12:35:38.365Z",
+        "level": "info",
+        "message": "Node [Save to Google Drive] succeeded in 39812ms."
+      },
+      {
+        "timestamp": "2026-07-31T12:35:38.366Z",
+        "level": "info",
+        "message": "Starting Email Node: \"Email PDF Summary\""
+      },
+      {
+        "timestamp": "2026-07-31T12:35:38.366Z",
+        "level": "info",
+        "message": "Connecting to Gmail"
+      },
+      {
+        "timestamp": "2026-07-31T12:35:41.406Z",
+        "level": "info",
+        "message": "Sending email"
+      },
+      {
+        "timestamp": "2026-07-31T12:35:43.575Z",
+        "level": "info",
+        "message": "Email sent successfully"
+      },
+      {
+        "timestamp": "2026-07-31T12:35:43.575Z",
+        "level": "info",
+        "message": "Node [Email PDF Summary] succeeded in 5209ms."
+      },
+      {
+        "timestamp": "2026-07-31T12:35:43.576Z",
+        "level": "info",
+        "message": "Workflow execution finished with status: completed in 49109ms"
+      },
+      {
+        "timestamp": "2026-07-31T12:35:43.576Z",
+        "level": "info",
+        "message": "Saving workflow run"
+      }
+    ],
+    "result": {
+      "success": true,
+      "steps": [
+        {
+          "nodeId": "node-1",
+          "label": "Upload PDF",
+          "type": "pdf-upload",
+          "status": "completed",
+          "duration": 3
+        },
+        {
+          "nodeId": "node-2",
+          "label": "AI Summary",
+          "type": "ai-summary",
+          "status": "completed",
+          "duration": 2035
+        },
+        {
+          "nodeId": "node-3",
+          "label": "Save to Google Drive",
+          "type": "google-drive",
+          "status": "completed",
+          "duration": 39812
+        },
+        {
+          "nodeId": "node-4",
+          "label": "Email PDF Summary",
+          "type": "gmail",
+          "status": "completed",
+          "duration": 5209
+        }
+      ],
+      "pdfName": "RUSHIKA CV Resume (1).pdf",
+      "pdfPageCount": 2,
+      "pdfWordCount": 549,
+      "aiSummary": "**Executive Summary**\n\nRushika Ambati is a detail-oriented B.Pharmacy graduate and CPC-certified Medical Coder with a strong background in healthcare documentation, disease processes, and coding guidelines. She is currently pursuing her undergraduate degree at KVSR Siddhartha College of Pharmaceutical Sciences (2022-2026) and is seeking an opportunity to contribute to a healthcare organization through accurate coding, compliance, and continuous learning. With a focus on community leadership, research, and academic excellence, Rushika is confident in her ability to make a positive impact and become an asset to any organization.\n\n**Key Points**\n\n* Strong academic background with a focus on B.Pharmacy and CPC-certified Medical Coder\n* Proficient in healthcare documentation, disease processes, and coding guidelines\n* Proven research and presentation skills with multiple international conference participations\n* Experienced in team collaboration, time management, and problem-solving\n* Strong commitment to community leadership and continuous learning\n* Currently working on a project titled \"Neuroprotective Evaluation of Campesterol from Brassica oleracea in the Management of Digital Addiction Syndrome\"\n\n**Important Dates**\n\n* August 2025: Completed the certificate program on \"Role of AI & ML: A Revolution in Drug Development and Accelerating Biomedical Research\"\n* September 24, 2025: Participated in the DBT-CTEP sponsored Popular Lecture Series on \"Advances in Cell Biology and Biotechnology: From Molecular Insights to Biodiversity Conservation\"\n* January 2026: Secured First Prize for research presentation on \"Neuroprotective Evaluation of Campesterol from Brassica oleracea in the Management of Digital Addiction Syndrome\"\n\n**Action Items**\n\n* Continue developing skills in healthcare documentation, disease processes, and coding guidelines\n* Pursue opportunities to contribute to a healthcare organization through accurate coding, compliance, and continuous learning\n* Build on research and presentation skills by participating in multiple international conferences and events\n* Expand community leadership and collaboration efforts to make a positive impact\n* Stay up-to-date with industry developments and best practices through continuous learning and professional development.",
+      "driveUrl": null,
+      "driveFileId": null,
+      "driveStatus": "failed",
+      "emailStatus": "completed",
+      "sentAt": "2026-07-31T12:35:43.575Z",
+      "filename": "RUSHIKA CV Resume (1).pdf",
+      "page_count": 2,
+      "word_count": 549,
+      "ai_summary": "**Executive Summary**\n\nRushika Ambati is a detail-oriented B.Pharmacy graduate and CPC-certified Medical Coder with a strong background in healthcare documentation, disease processes, and coding guidelines. She is currently pursuing her undergraduate degree at KVSR Siddhartha College of Pharmaceutical Sciences (2022-2026) and is seeking an opportunity to contribute to a healthcare organization through accurate coding, compliance, and continuous learning. With a focus on community leadership, research, and academic excellence, Rushika is confident in her ability to make a positive impact and become an asset to any organization.\n\n**Key Points**\n\n* Strong academic background with a focus on B.Pharmacy and CPC-certified Medical Coder\n* Proficient in healthcare documentation, disease processes, and coding guidelines\n* Proven research and presentation skills with multiple international conference participations\n* Experienced in team collaboration, time management, and problem-solving\n* Strong commitment to community leadership and continuous learning\n* Currently working on a project titled \"Neuroprotective Evaluation of Campesterol from Brassica oleracea in the Management of Digital Addiction Syndrome\"\n\n**Important Dates**\n\n* August 2025: Completed the certificate program on \"Role of AI & ML: A Revolution in Drug Development and Accelerating Biomedical Research\"\n* September 24, 2025: Participated in the DBT-CTEP sponsored Popular Lecture Series on \"Advances in Cell Biology and Biotechnology: From Molecular Insights to Biodiversity Conservation\"\n* January 2026: Secured First Prize for research presentation on \"Neuroprotective Evaluation of Campesterol from Brassica oleracea in the Management of Digital Addiction Syndrome\"\n\n**Action Items**\n\n* Continue developing skills in healthcare documentation, disease processes, and coding guidelines\n* Pursue opportunities to contribute to a healthcare organization through accurate coding, compliance, and continuous learning\n* Build on research and presentation skills by participating in multiple international conferences and events\n* Expand community leadership and collaboration efforts to make a positive impact\n* Stay up-to-date with industry developments and best practices through continuous learning and professional development.",
+      "drive_url": null,
+      "drive_file_id": null,
+      "drive_status": "failed",
+      "email_status": "completed",
+      "recipient": "finance-alerts@example.com",
+      "subject": "Automated FlowPilot Summary Report",
+      "sent_at": "2026-07-31T12:35:43.575Z",
+      "provider_response": {
+        "message": "Email sent successfully"
+      },
+      "error_message": null,
+      "started_at": "2026-07-31T12:34:54.467Z",
+      "finished_at": "2026-07-31T12:35:43.576Z",
+      "duration": 49109,
+      "logs": [
+        {
+          "timestamp": "2026-07-31T12:34:54.467Z",
+          "level": "info",
+          "message": "Starting Workflow Execution Engine v1.0"
+        },
+        {
+          "timestamp": "2026-07-31T12:34:55.683Z",
+          "level": "info",
+          "message": "Created run record. Run ID: fallback-run-m78rny"
+        },
+        {
+          "timestamp": "2026-07-31T12:34:56.370Z",
+          "level": "info",
+          "message": "Loaded workflow \"PDF Processor\" containing 4 nodes."
+        },
+        {
+          "timestamp": "2026-07-31T12:34:56.371Z",
+          "level": "info",
+          "message": "PDF uploaded"
+        },
+        {
+          "timestamp": "2026-07-31T12:34:56.371Z",
+          "level": "info",
+          "message": "Parsing PDF"
+        },
+        {
+          "timestamp": "2026-07-31T12:34:56.511Z",
+          "level": "info",
+          "message": "Extracted 2 pages"
+        },
+        {
+          "timestamp": "2026-07-31T12:34:56.512Z",
+          "level": "info",
+          "message": "Extracted 549 words"
+        },
+        {
+          "timestamp": "2026-07-31T12:34:56.513Z",
+          "level": "info",
+          "message": "Starting PDF Upload Node: \"Upload PDF\""
+        },
+        {
+          "timestamp": "2026-07-31T12:34:56.514Z",
+          "level": "info",
+          "message": "Checking uploaded PDF file..."
+        },
+        {
+          "timestamp": "2026-07-31T12:34:56.514Z",
+          "level": "info",
+          "message": "PDF uploaded"
+        },
+        {
+          "timestamp": "2026-07-31T12:34:56.515Z",
+          "level": "info",
+          "message": "File name: \"RUSHIKA CV Resume (1).pdf\""
+        },
+        {
+          "timestamp": "2026-07-31T12:34:56.515Z",
+          "level": "info",
+          "message": "Stored locally at: C:\\Users\\HP\\Downloads\\flow-pilot-ai (1)\\public\\uploads\\1785501294465-RUSHIKA_CV_Resume__1_.pdf"
+        },
+        {
+          "timestamp": "2026-07-31T12:34:56.516Z",
+          "level": "info",
+          "message": "Node [Upload PDF] succeeded in 3ms."
+        },
+        {
+          "timestamp": "2026-07-31T12:34:56.516Z",
+          "level": "info",
+          "message": "Starting AI Node: \"AI Summary\""
+        },
+        {
+          "timestamp": "2026-07-31T12:34:56.517Z",
+          "level": "info",
+          "message": "Sending text to Groq"
+        },
+        {
+          "timestamp": "2026-07-31T12:34:56.517Z",
+          "level": "info",
+          "message": "Prompt length: 4272 chars"
+        },
+        {
+          "timestamp": "2026-07-31T12:34:58.550Z",
+          "level": "info",
+          "message": "AI summary generated"
+        },
+        {
+          "timestamp": "2026-07-31T12:34:58.551Z",
+          "level": "info",
+          "message": "Node [AI Summary] succeeded in 2035ms."
+        },
+        {
+          "timestamp": "2026-07-31T12:34:58.553Z",
+          "level": "info",
+          "message": "Starting Storage Node: \"Save to Google Drive\""
+        },
+        {
+          "timestamp": "2026-07-31T12:34:58.553Z",
+          "level": "info",
+          "message": "Preparing original PDF upload..."
+        },
+        {
+          "timestamp": "2026-07-31T12:35:20.219Z",
+          "level": "info",
+          "message": "Uploading \"RUSHIKA CV Resume (1).pdf\" (199050 bytes) to Google Drive..."
+        },
+        {
+          "timestamp": "2026-07-31T12:35:38.365Z",
+          "level": "error",
+          "message": "Google Drive Upload API returned error: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Google Drive API has not been used in project 1094288196958 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.\",\n    \"errors\": [\n      {\n        \"message\": \"Google Drive API has not been used in project 1094288196958 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.\",\n        \"domain\": \"usageLimits\",\n        \"reason\": \"accessNotConfigured\",\n        \"extendedHelp\": \"https://console.developers.google.com\"\n      }\n    ],\n    \"status\": \"PERMISSION_DENIED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n        \"reason\": \"SERVICE_DISABLED\",\n        \"domain\": \"googleapis.com\",\n        \"metadata\": {\n          \"consumer\": \"projects/1094288196958\",\n          \"containerInfo\": \"1094288196958\",\n          \"serviceTitle\": \"Google Drive API\",\n          \"activationUrl\": \"https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958\",\n          \"service\": \"drive.googleapis.com\"\n        }\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.LocalizedMessage\",\n        \"locale\": \"en-US\",\n        \"message\": \"Google Drive API has not been used in project 1094288196958 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.\"\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.Help\",\n        \"links\": [\n          {\n            \"description\": \"Google developers console API activation\",\n            \"url\": \"https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958\"\n          }\n        ]\n      }\n    ]\n  }\n}\n"
+        },
+        {
+          "timestamp": "2026-07-31T12:35:38.365Z",
+          "level": "info",
+          "message": "Node [Save to Google Drive] succeeded in 39812ms."
+        },
+        {
+          "timestamp": "2026-07-31T12:35:38.366Z",
+          "level": "info",
+          "message": "Starting Email Node: \"Email PDF Summary\""
+        },
+        {
+          "timestamp": "2026-07-31T12:35:38.366Z",
+          "level": "info",
+          "message": "Connecting to Gmail"
+        },
+        {
+          "timestamp": "2026-07-31T12:35:41.406Z",
+          "level": "info",
+          "message": "Sending email"
+        },
+        {
+          "timestamp": "2026-07-31T12:35:43.575Z",
+          "level": "info",
+          "message": "Email sent successfully"
+        },
+        {
+          "timestamp": "2026-07-31T12:35:43.575Z",
+          "level": "info",
+          "message": "Node [Email PDF Summary] succeeded in 5209ms."
+        },
+        {
+          "timestamp": "2026-07-31T12:35:43.576Z",
+          "level": "info",
+          "message": "Workflow execution finished with status: completed in 49109ms"
+        },
+        {
+          "timestamp": "2026-07-31T12:35:43.576Z",
+          "level": "info",
+          "message": "Saving workflow run"
+        }
+      ],
+      "outputs": {
+        "userId": "9fbc46a8-74e0-4d76-8c1a-13e7a9641cce",
+        "pdf": {
+          "path": "C:\\Users\\HP\\Downloads\\flow-pilot-ai (1)\\public\\uploads\\1785501294465-RUSHIKA_CV_Resume__1_.pdf",
+          "name": "RUSHIKA CV Resume (1).pdf",
+          "fileName": "RUSHIKA CV Resume (1).pdf",
+          "text": "9391508386\nBattiprollu, Andhra pradesh\nEDUCATION\nPursuing (2022–2026) KVSR Siddhartha\nSKILLS\nPyrx Docking Application\nProblem-Solving\nTime Management\nPresentation Skills\nTeam Collaboration\nAMBATI RUSHIKA\nPROFILE\nDetail-oriented B.Pharmacy graduate and CPC-certified\nMedical Coder with knowledge of healthcare\ndocumentation, disease processes, and coding\nguidelines. Looking for an opportunity to contribute to\na healthcare organization through accurate coding,\ncompliance, and continuous learning.\nWEBINARS &WORKSHOPS\nParticipated in DBT-CTEP (Department of Biotechnology, New\nDelhi) sponsored Popular Lecture Series on “Advances in Cell\nBiology and Biotechnology: From Molecular Insights to\nBiodiversity Conservation”, organized by the Department of\nBotany, Dr. Lakireddy Hanimireddy Government Degree College,\nMylavaram on September 24, 2025.\nl Completed a certificate program on “Role of AI & ML: A\nRevolution in Drug Development and Accelerating Biomedical\nResearch” (August 2025).\nl Participated in a two-week Certificate Programme on\n“Universal Human Values”, organized by the Department of\nPharmacology, KVSR Siddhartha College of Pharmaceutical\nSciences, from October 30, 2023 to November 14, 2023.\nQUIZ COMPETITIONS & ARTICLE / ESSAY WRITING\nCOMPETITIONS\nParticipated in MEDHA-2K25 Pharma Quiz Competition\n(Prelims Round-1) conducted by Shri Vishnu College of\nPharmacy on March 2, 2025.\nParticipated in the Pharma Quiz during National\nScience Day celebrations at KVSR SCOPS in February\n2025.\nRecognized for participation and student guidance in\nthe National Level Article Writing Competition\norganized by Academic Decipher, Mumbai.\n\n-- 1 of 2 --\n\nCONFERENCES ATTENDED & PRESENTATIONS\nSecured First Prize for research presentation on “Neuroprotective Evaluation of Campesterol from Brassica\noleracea in the Management of Digital Addiction Syndrome” at Chebrolu Hanumaiah Institute of\nPharmaceutical Sciences (January 2026).\nSecured Second Prize in Poster Presentation during the 63rd National Pharmacy Week (2024) for “Recently\nBanned Drugs – Role of Pharmacist”.\nPresented a Poster/Oral presentation titled “Scope of the Analysis in the Journey of Pharmaceutical Product:\nFrom Drug Discovery to Finished Product” at the International Conference on Advances in Pharmaceutical\nScience Research (February 2025).\nPresented an e-Poster titled “Determination of Pesticide Residue in Varieties of Tomatoes by QuEChERS\nMethod” at the International Conference on Global Perspectives on Research and Innovation (January 2025).\nPresented technical e-posters at multiple international conferences, including a review on “Single Use Plastic\nConsumption in the Pharmaceutical and Healthcare Sector”.\nParticipated in VG-TECHNOTSAV-2K25 at Vikas Group of Institutions, presenting the technical topic “New\nVaccine Technology to Combat Outbreak Situations”.\nCO-CURRICULAR & EXTRA-CURRICULAR ACTIVITIES\nSuccessfully balanced advanced academic research, including presentations at multiple\ninternational pharmaceutical conferences, with active community leadership.\nContributed significantly to the success of regional events such as Bharat GI Mahotsav 2024 and\nAmaravati Balothsavam through coordination and participation.\nARTICLE PUBLICATIONS\nCo-authored the research article titled \"Development and Validation of Impurity Profiling\nand Stability Studies of Vericiguat using Ultra Performance Liquid Chromatography\nMethod, \" published in the Asian Journal of Pharmaceutics (Jul-Sep 2025, Vol 19, Issue 3).\nCURRENTLY WORKING PROJECT\nCurrently working project title :Neuroprotective Evaluation of Campesterol from Brassica\noleracea in the Management of Digital Addiction Syndrome as a part of b.pharm curriculum\nONLINE COURSE & CERTIFICATION\nEarned an Elite NPTEL certification in \"Emotional Intelligence\" from IIT Kharagpur (Jan-Mar\n2025, 8-week course), achieving a consolidated score of 53%\nDECLARATION\nI hereby declare that all the information mentioned above is true to the best of my\nknowledge.If given a chance, I assure you that I will prove myself as an asset to your\norganization.\nAMBATI RUSHIKA\n\n-- 2 of 2 --\n\n",
+          "extractedText": "9391508386\nBattiprollu, Andhra pradesh\nEDUCATION\nPursuing (2022–2026) KVSR Siddhartha\nSKILLS\nPyrx Docking Application\nProblem-Solving\nTime Management\nPresentation Skills\nTeam Collaboration\nAMBATI RUSHIKA\nPROFILE\nDetail-oriented B.Pharmacy graduate and CPC-certified\nMedical Coder with knowledge of healthcare\ndocumentation, disease processes, and coding\nguidelines. Looking for an opportunity to contribute to\na healthcare organization through accurate coding,\ncompliance, and continuous learning.\nWEBINARS &WORKSHOPS\nParticipated in DBT-CTEP (Department of Biotechnology, New\nDelhi) sponsored Popular Lecture Series on “Advances in Cell\nBiology and Biotechnology: From Molecular Insights to\nBiodiversity Conservation”, organized by the Department of\nBotany, Dr. Lakireddy Hanimireddy Government Degree College,\nMylavaram on September 24, 2025.\nl Completed a certificate program on “Role of AI & ML: A\nRevolution in Drug Development and Accelerating Biomedical\nResearch” (August 2025).\nl Participated in a two-week Certificate Programme on\n“Universal Human Values”, organized by the Department of\nPharmacology, KVSR Siddhartha College of Pharmaceutical\nSciences, from October 30, 2023 to November 14, 2023.\nQUIZ COMPETITIONS & ARTICLE / ESSAY WRITING\nCOMPETITIONS\nParticipated in MEDHA-2K25 Pharma Quiz Competition\n(Prelims Round-1) conducted by Shri Vishnu College of\nPharmacy on March 2, 2025.\nParticipated in the Pharma Quiz during National\nScience Day celebrations at KVSR SCOPS in February\n2025.\nRecognized for participation and student guidance in\nthe National Level Article Writing Competition\norganized by Academic Decipher, Mumbai.\n\n-- 1 of 2 --\n\nCONFERENCES ATTENDED & PRESENTATIONS\nSecured First Prize for research presentation on “Neuroprotective Evaluation of Campesterol from Brassica\noleracea in the Management of Digital Addiction Syndrome” at Chebrolu Hanumaiah Institute of\nPharmaceutical Sciences (January 2026).\nSecured Second Prize in Poster Presentation during the 63rd National Pharmacy Week (2024) for “Recently\nBanned Drugs – Role of Pharmacist”.\nPresented a Poster/Oral presentation titled “Scope of the Analysis in the Journey of Pharmaceutical Product:\nFrom Drug Discovery to Finished Product” at the International Conference on Advances in Pharmaceutical\nScience Research (February 2025).\nPresented an e-Poster titled “Determination of Pesticide Residue in Varieties of Tomatoes by QuEChERS\nMethod” at the International Conference on Global Perspectives on Research and Innovation (January 2025).\nPresented technical e-posters at multiple international conferences, including a review on “Single Use Plastic\nConsumption in the Pharmaceutical and Healthcare Sector”.\nParticipated in VG-TECHNOTSAV-2K25 at Vikas Group of Institutions, presenting the technical topic “New\nVaccine Technology to Combat Outbreak Situations”.\nCO-CURRICULAR & EXTRA-CURRICULAR ACTIVITIES\nSuccessfully balanced advanced academic research, including presentations at multiple\ninternational pharmaceutical conferences, with active community leadership.\nContributed significantly to the success of regional events such as Bharat GI Mahotsav 2024 and\nAmaravati Balothsavam through coordination and participation.\nARTICLE PUBLICATIONS\nCo-authored the research article titled \"Development and Validation of Impurity Profiling\nand Stability Studies of Vericiguat using Ultra Performance Liquid Chromatography\nMethod, \" published in the Asian Journal of Pharmaceutics (Jul-Sep 2025, Vol 19, Issue 3).\nCURRENTLY WORKING PROJECT\nCurrently working project title :Neuroprotective Evaluation of Campesterol from Brassica\noleracea in the Management of Digital Addiction Syndrome as a part of b.pharm curriculum\nONLINE COURSE & CERTIFICATION\nEarned an Elite NPTEL certification in \"Emotional Intelligence\" from IIT Kharagpur (Jan-Mar\n2025, 8-week course), achieving a consolidated score of 53%\nDECLARATION\nI hereby declare that all the information mentioned above is true to the best of my\nknowledge.If given a chance, I assure you that I will prove myself as an asset to your\norganization.\nAMBATI RUSHIKA\n\n-- 2 of 2 --\n\n",
+          "pageCount": 2,
+          "wordCount": 549
+        },
+        "pdf-upload": {
+          "message": "File stored",
+          "fileName": "RUSHIKA CV Resume (1).pdf",
+          "path": "C:\\Users\\HP\\Downloads\\flow-pilot-ai (1)\\public\\uploads\\1785501294465-RUSHIKA_CV_Resume__1_.pdf",
+          "extractedText": "9391508386\nBattiprollu, Andhra pradesh\nEDUCATION\nPursuing (2022–2026) KVSR Siddhartha\nSKILLS\nPyrx Docking Application\nProblem-Solving\nTime Management\nPresentation Skills\nTeam Collaboration\nAMBATI RUSHIKA\nPROFILE\nDetail-oriented B.Pharmacy graduate and CPC-certified\nMedical Coder with knowledge of healthcare\ndocumentation, disease processes, and coding\nguidelines. Looking for an opportunity to contribute to\na healthcare organization through accurate coding,\ncompliance, and continuous learning.\nWEBINARS &WORKSHOPS\nParticipated in DBT-CTEP (Department of Biotechnology, New\nDelhi) sponsored Popular Lecture Series on “Advances in Cell\nBiology and Biotechnology: From Molecular Insights to\nBiodiversity Conservation”, organized by the Department of\nBotany, Dr. Lakireddy Hanimireddy Government Degree College,\nMylavaram on September 24, 2025.\nl Completed a certificate program on “Role of AI & ML: A\nRevolution in Drug Development and Accelerating Biomedical\nResearch” (August 2025).\nl Participated in a two-week Certificate Programme on\n“Universal Human Values”, organized by the Department of\nPharmacology, KVSR Siddhartha College of Pharmaceutical\nSciences, from October 30, 2023 to November 14, 2023.\nQUIZ COMPETITIONS & ARTICLE / ESSAY WRITING\nCOMPETITIONS\nParticipated in MEDHA-2K25 Pharma Quiz Competition\n(Prelims Round-1) conducted by Shri Vishnu College of\nPharmacy on March 2, 2025.\nParticipated in the Pharma Quiz during National\nScience Day celebrations at KVSR SCOPS in February\n2025.\nRecognized for participation and student guidance in\nthe National Level Article Writing Competition\norganized by Academic Decipher, Mumbai.\n\n-- 1 of 2 --\n\nCONFERENCES ATTENDED & PRESENTATIONS\nSecured First Prize for research presentation on “Neuroprotective Evaluation of Campesterol from Brassica\noleracea in the Management of Digital Addiction Syndrome” at Chebrolu Hanumaiah Institute of\nPharmaceutical Sciences (January 2026).\nSecured Second Prize in Poster Presentation during the 63rd National Pharmacy Week (2024) for “Recently\nBanned Drugs – Role of Pharmacist”.\nPresented a Poster/Oral presentation titled “Scope of the Analysis in the Journey of Pharmaceutical Product:\nFrom Drug Discovery to Finished Product” at the International Conference on Advances in Pharmaceutical\nScience Research (February 2025).\nPresented an e-Poster titled “Determination of Pesticide Residue in Varieties of Tomatoes by QuEChERS\nMethod” at the International Conference on Global Perspectives on Research and Innovation (January 2025).\nPresented technical e-posters at multiple international conferences, including a review on “Single Use Plastic\nConsumption in the Pharmaceutical and Healthcare Sector”.\nParticipated in VG-TECHNOTSAV-2K25 at Vikas Group of Institutions, presenting the technical topic “New\nVaccine Technology to Combat Outbreak Situations”.\nCO-CURRICULAR & EXTRA-CURRICULAR ACTIVITIES\nSuccessfully balanced advanced academic research, including presentations at multiple\ninternational pharmaceutical conferences, with active community leadership.\nContributed significantly to the success of regional events such as Bharat GI Mahotsav 2024 and\nAmaravati Balothsavam through coordination and participation.\nARTICLE PUBLICATIONS\nCo-authored the research article titled \"Development and Validation of Impurity Profiling\nand Stability Studies of Vericiguat using Ultra Performance Liquid Chromatography\nMethod, \" published in the Asian Journal of Pharmaceutics (Jul-Sep 2025, Vol 19, Issue 3).\nCURRENTLY WORKING PROJECT\nCurrently working project title :Neuroprotective Evaluation of Campesterol from Brassica\noleracea in the Management of Digital Addiction Syndrome as a part of b.pharm curriculum\nONLINE COURSE & CERTIFICATION\nEarned an Elite NPTEL certification in \"Emotional Intelligence\" from IIT Kharagpur (Jan-Mar\n2025, 8-week course), achieving a consolidated score of 53%\nDECLARATION\nI hereby declare that all the information mentioned above is true to the best of my\nknowledge.If given a chance, I assure you that I will prove myself as an asset to your\norganization.\nAMBATI RUSHIKA\n\n-- 2 of 2 --\n\n",
+          "pageCount": 2,
+          "wordCount": 549
+        },
+        "node-1": {
+          "message": "File stored",
+          "fileName": "RUSHIKA CV Resume (1).pdf",
+          "path": "C:\\Users\\HP\\Downloads\\flow-pilot-ai (1)\\public\\uploads\\1785501294465-RUSHIKA_CV_Resume__1_.pdf",
+          "extractedText": "9391508386\nBattiprollu, Andhra pradesh\nEDUCATION\nPursuing (2022–2026) KVSR Siddhartha\nSKILLS\nPyrx Docking Application\nProblem-Solving\nTime Management\nPresentation Skills\nTeam Collaboration\nAMBATI RUSHIKA\nPROFILE\nDetail-oriented B.Pharmacy graduate and CPC-certified\nMedical Coder with knowledge of healthcare\ndocumentation, disease processes, and coding\nguidelines. Looking for an opportunity to contribute to\na healthcare organization through accurate coding,\ncompliance, and continuous learning.\nWEBINARS &WORKSHOPS\nParticipated in DBT-CTEP (Department of Biotechnology, New\nDelhi) sponsored Popular Lecture Series on “Advances in Cell\nBiology and Biotechnology: From Molecular Insights to\nBiodiversity Conservation”, organized by the Department of\nBotany, Dr. Lakireddy Hanimireddy Government Degree College,\nMylavaram on September 24, 2025.\nl Completed a certificate program on “Role of AI & ML: A\nRevolution in Drug Development and Accelerating Biomedical\nResearch” (August 2025).\nl Participated in a two-week Certificate Programme on\n“Universal Human Values”, organized by the Department of\nPharmacology, KVSR Siddhartha College of Pharmaceutical\nSciences, from October 30, 2023 to November 14, 2023.\nQUIZ COMPETITIONS & ARTICLE / ESSAY WRITING\nCOMPETITIONS\nParticipated in MEDHA-2K25 Pharma Quiz Competition\n(Prelims Round-1) conducted by Shri Vishnu College of\nPharmacy on March 2, 2025.\nParticipated in the Pharma Quiz during National\nScience Day celebrations at KVSR SCOPS in February\n2025.\nRecognized for participation and student guidance in\nthe National Level Article Writing Competition\norganized by Academic Decipher, Mumbai.\n\n-- 1 of 2 --\n\nCONFERENCES ATTENDED & PRESENTATIONS\nSecured First Prize for research presentation on “Neuroprotective Evaluation of Campesterol from Brassica\noleracea in the Management of Digital Addiction Syndrome” at Chebrolu Hanumaiah Institute of\nPharmaceutical Sciences (January 2026).\nSecured Second Prize in Poster Presentation during the 63rd National Pharmacy Week (2024) for “Recently\nBanned Drugs – Role of Pharmacist”.\nPresented a Poster/Oral presentation titled “Scope of the Analysis in the Journey of Pharmaceutical Product:\nFrom Drug Discovery to Finished Product” at the International Conference on Advances in Pharmaceutical\nScience Research (February 2025).\nPresented an e-Poster titled “Determination of Pesticide Residue in Varieties of Tomatoes by QuEChERS\nMethod” at the International Conference on Global Perspectives on Research and Innovation (January 2025).\nPresented technical e-posters at multiple international conferences, including a review on “Single Use Plastic\nConsumption in the Pharmaceutical and Healthcare Sector”.\nParticipated in VG-TECHNOTSAV-2K25 at Vikas Group of Institutions, presenting the technical topic “New\nVaccine Technology to Combat Outbreak Situations”.\nCO-CURRICULAR & EXTRA-CURRICULAR ACTIVITIES\nSuccessfully balanced advanced academic research, including presentations at multiple\ninternational pharmaceutical conferences, with active community leadership.\nContributed significantly to the success of regional events such as Bharat GI Mahotsav 2024 and\nAmaravati Balothsavam through coordination and participation.\nARTICLE PUBLICATIONS\nCo-authored the research article titled \"Development and Validation of Impurity Profiling\nand Stability Studies of Vericiguat using Ultra Performance Liquid Chromatography\nMethod, \" published in the Asian Journal of Pharmaceutics (Jul-Sep 2025, Vol 19, Issue 3).\nCURRENTLY WORKING PROJECT\nCurrently working project title :Neuroprotective Evaluation of Campesterol from Brassica\noleracea in the Management of Digital Addiction Syndrome as a part of b.pharm curriculum\nONLINE COURSE & CERTIFICATION\nEarned an Elite NPTEL certification in \"Emotional Intelligence\" from IIT Kharagpur (Jan-Mar\n2025, 8-week course), achieving a consolidated score of 53%\nDECLARATION\nI hereby declare that all the information mentioned above is true to the best of my\nknowledge.If given a chance, I assure you that I will prove myself as an asset to your\norganization.\nAMBATI RUSHIKA\n\n-- 2 of 2 --\n\n",
+          "pageCount": 2,
+          "wordCount": 549
+        },
+        "ai": {
+          "summary": "**Executive Summary**\n\nRushika Ambati is a detail-oriented B.Pharmacy graduate and CPC-certified Medical Coder with a strong background in healthcare documentation, disease processes, and coding guidelines. She is currently pursuing her undergraduate degree at KVSR Siddhartha College of Pharmaceutical Sciences (2022-2026) and is seeking an opportunity to contribute to a healthcare organization through accurate coding, compliance, and continuous learning. With a focus on community leadership, research, and academic excellence, Rushika is confident in her ability to make a positive impact and become an asset to any organization.\n\n**Key Points**\n\n* Strong academic background with a focus on B.Pharmacy and CPC-certified Medical Coder\n* Proficient in healthcare documentation, disease processes, and coding guidelines\n* Proven research and presentation skills with multiple international conference participations\n* Experienced in team collaboration, time management, and problem-solving\n* Strong commitment to community leadership and continuous learning\n* Currently working on a project titled \"Neuroprotective Evaluation of Campesterol from Brassica oleracea in the Management of Digital Addiction Syndrome\"\n\n**Important Dates**\n\n* August 2025: Completed the certificate program on \"Role of AI & ML: A Revolution in Drug Development and Accelerating Biomedical Research\"\n* September 24, 2025: Participated in the DBT-CTEP sponsored Popular Lecture Series on \"Advances in Cell Biology and Biotechnology: From Molecular Insights to Biodiversity Conservation\"\n* January 2026: Secured First Prize for research presentation on \"Neuroprotective Evaluation of Campesterol from Brassica oleracea in the Management of Digital Addiction Syndrome\"\n\n**Action Items**\n\n* Continue developing skills in healthcare documentation, disease processes, and coding guidelines\n* Pursue opportunities to contribute to a healthcare organization through accurate coding, compliance, and continuous learning\n* Build on research and presentation skills by participating in multiple international conferences and events\n* Expand community leadership and collaboration efforts to make a positive impact\n* Stay up-to-date with industry developments and best practices through continuous learning and professional development."
+        },
+        "ai-summary": {
+          "text": "**Executive Summary**\n\nRushika Ambati is a detail-oriented B.Pharmacy graduate and CPC-certified Medical Coder with a strong background in healthcare documentation, disease processes, and coding guidelines. She is currently pursuing her undergraduate degree at KVSR Siddhartha College of Pharmaceutical Sciences (2022-2026) and is seeking an opportunity to contribute to a healthcare organization through accurate coding, compliance, and continuous learning. With a focus on community leadership, research, and academic excellence, Rushika is confident in her ability to make a positive impact and become an asset to any organization.\n\n**Key Points**\n\n* Strong academic background with a focus on B.Pharmacy and CPC-certified Medical Coder\n* Proficient in healthcare documentation, disease processes, and coding guidelines\n* Proven research and presentation skills with multiple international conference participations\n* Experienced in team collaboration, time management, and problem-solving\n* Strong commitment to community leadership and continuous learning\n* Currently working on a project titled \"Neuroprotective Evaluation of Campesterol from Brassica oleracea in the Management of Digital Addiction Syndrome\"\n\n**Important Dates**\n\n* August 2025: Completed the certificate program on \"Role of AI & ML: A Revolution in Drug Development and Accelerating Biomedical Research\"\n* September 24, 2025: Participated in the DBT-CTEP sponsored Popular Lecture Series on \"Advances in Cell Biology and Biotechnology: From Molecular Insights to Biodiversity Conservation\"\n* January 2026: Secured First Prize for research presentation on \"Neuroprotective Evaluation of Campesterol from Brassica oleracea in the Management of Digital Addiction Syndrome\"\n\n**Action Items**\n\n* Continue developing skills in healthcare documentation, disease processes, and coding guidelines\n* Pursue opportunities to contribute to a healthcare organization through accurate coding, compliance, and continuous learning\n* Build on research and presentation skills by participating in multiple international conferences and events\n* Expand community leadership and collaboration efforts to make a positive impact\n* Stay up-to-date with industry developments and best practices through continuous learning and professional development.",
+          "summary": "**Executive Summary**\n\nRushika Ambati is a detail-oriented B.Pharmacy graduate and CPC-certified Medical Coder with a strong background in healthcare documentation, disease processes, and coding guidelines. She is currently pursuing her undergraduate degree at KVSR Siddhartha College of Pharmaceutical Sciences (2022-2026) and is seeking an opportunity to contribute to a healthcare organization through accurate coding, compliance, and continuous learning. With a focus on community leadership, research, and academic excellence, Rushika is confident in her ability to make a positive impact and become an asset to any organization.\n\n**Key Points**\n\n* Strong academic background with a focus on B.Pharmacy and CPC-certified Medical Coder\n* Proficient in healthcare documentation, disease processes, and coding guidelines\n* Proven research and presentation skills with multiple international conference participations\n* Experienced in team collaboration, time management, and problem-solving\n* Strong commitment to community leadership and continuous learning\n* Currently working on a project titled \"Neuroprotective Evaluation of Campesterol from Brassica oleracea in the Management of Digital Addiction Syndrome\"\n\n**Important Dates**\n\n* August 2025: Completed the certificate program on \"Role of AI & ML: A Revolution in Drug Development and Accelerating Biomedical Research\"\n* September 24, 2025: Participated in the DBT-CTEP sponsored Popular Lecture Series on \"Advances in Cell Biology and Biotechnology: From Molecular Insights to Biodiversity Conservation\"\n* January 2026: Secured First Prize for research presentation on \"Neuroprotective Evaluation of Campesterol from Brassica oleracea in the Management of Digital Addiction Syndrome\"\n\n**Action Items**\n\n* Continue developing skills in healthcare documentation, disease processes, and coding guidelines\n* Pursue opportunities to contribute to a healthcare organization through accurate coding, compliance, and continuous learning\n* Build on research and presentation skills by participating in multiple international conferences and events\n* Expand community leadership and collaboration efforts to make a positive impact\n* Stay up-to-date with industry developments and best practices through continuous learning and professional development."
+        },
+        "node-2": {
+          "text": "**Executive Summary**\n\nRushika Ambati is a detail-oriented B.Pharmacy graduate and CPC-certified Medical Coder with a strong background in healthcare documentation, disease processes, and coding guidelines. She is currently pursuing her undergraduate degree at KVSR Siddhartha College of Pharmaceutical Sciences (2022-2026) and is seeking an opportunity to contribute to a healthcare organization through accurate coding, compliance, and continuous learning. With a focus on community leadership, research, and academic excellence, Rushika is confident in her ability to make a positive impact and become an asset to any organization.\n\n**Key Points**\n\n* Strong academic background with a focus on B.Pharmacy and CPC-certified Medical Coder\n* Proficient in healthcare documentation, disease processes, and coding guidelines\n* Proven research and presentation skills with multiple international conference participations\n* Experienced in team collaboration, time management, and problem-solving\n* Strong commitment to community leadership and continuous learning\n* Currently working on a project titled \"Neuroprotective Evaluation of Campesterol from Brassica oleracea in the Management of Digital Addiction Syndrome\"\n\n**Important Dates**\n\n* August 2025: Completed the certificate program on \"Role of AI & ML: A Revolution in Drug Development and Accelerating Biomedical Research\"\n* September 24, 2025: Participated in the DBT-CTEP sponsored Popular Lecture Series on \"Advances in Cell Biology and Biotechnology: From Molecular Insights to Biodiversity Conservation\"\n* January 2026: Secured First Prize for research presentation on \"Neuroprotective Evaluation of Campesterol from Brassica oleracea in the Management of Digital Addiction Syndrome\"\n\n**Action Items**\n\n* Continue developing skills in healthcare documentation, disease processes, and coding guidelines\n* Pursue opportunities to contribute to a healthcare organization through accurate coding, compliance, and continuous learning\n* Build on research and presentation skills by participating in multiple international conferences and events\n* Expand community leadership and collaboration efforts to make a positive impact\n* Stay up-to-date with industry developments and best practices through continuous learning and professional development.",
+          "summary": "**Executive Summary**\n\nRushika Ambati is a detail-oriented B.Pharmacy graduate and CPC-certified Medical Coder with a strong background in healthcare documentation, disease processes, and coding guidelines. She is currently pursuing her undergraduate degree at KVSR Siddhartha College of Pharmaceutical Sciences (2022-2026) and is seeking an opportunity to contribute to a healthcare organization through accurate coding, compliance, and continuous learning. With a focus on community leadership, research, and academic excellence, Rushika is confident in her ability to make a positive impact and become an asset to any organization.\n\n**Key Points**\n\n* Strong academic background with a focus on B.Pharmacy and CPC-certified Medical Coder\n* Proficient in healthcare documentation, disease processes, and coding guidelines\n* Proven research and presentation skills with multiple international conference participations\n* Experienced in team collaboration, time management, and problem-solving\n* Strong commitment to community leadership and continuous learning\n* Currently working on a project titled \"Neuroprotective Evaluation of Campesterol from Brassica oleracea in the Management of Digital Addiction Syndrome\"\n\n**Important Dates**\n\n* August 2025: Completed the certificate program on \"Role of AI & ML: A Revolution in Drug Development and Accelerating Biomedical Research\"\n* September 24, 2025: Participated in the DBT-CTEP sponsored Popular Lecture Series on \"Advances in Cell Biology and Biotechnology: From Molecular Insights to Biodiversity Conservation\"\n* January 2026: Secured First Prize for research presentation on \"Neuroprotective Evaluation of Campesterol from Brassica oleracea in the Management of Digital Addiction Syndrome\"\n\n**Action Items**\n\n* Continue developing skills in healthcare documentation, disease processes, and coding guidelines\n* Pursue opportunities to contribute to a healthcare organization through accurate coding, compliance, and continuous learning\n* Build on research and presentation skills by participating in multiple international conferences and events\n* Expand community leadership and collaboration efforts to make a positive impact\n* Stay up-to-date with industry developments and best practices through continuous learning and professional development."
+        },
+        "drive": {
+          "status": "failed"
+        },
+        "google-drive": {
+          "message": "Drive upload failed: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Google Drive API has not been used in project 1094288196958 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.\",\n    \"errors\": [\n      {\n        \"message\": \"Google Drive API has not been used in project 1094288196958 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.\",\n        \"domain\": \"usageLimits\",\n        \"reason\": \"accessNotConfigured\",\n        \"extendedHelp\": \"https://console.developers.google.com\"\n      }\n    ],\n    \"status\": \"PERMISSION_DENIED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n        \"reason\": \"SERVICE_DISABLED\",\n        \"domain\": \"googleapis.com\",\n        \"metadata\": {\n          \"consumer\": \"projects/1094288196958\",\n          \"containerInfo\": \"1094288196958\",\n          \"serviceTitle\": \"Google Drive API\",\n          \"activationUrl\": \"https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958\",\n          \"service\": \"drive.googleapis.com\"\n        }\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.LocalizedMessage\",\n        \"locale\": \"en-US\",\n        \"message\": \"Google Drive API has not been used in project 1094288196958 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.\"\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.Help\",\n        \"links\": [\n          {\n            \"description\": \"Google developers console API activation\",\n            \"url\": \"https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958\"\n          }\n        ]\n      }\n    ]\n  }\n}\n",
+          "status": "failed"
+        },
+        "node-3": {
+          "message": "Drive upload failed: {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Google Drive API has not been used in project 1094288196958 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.\",\n    \"errors\": [\n      {\n        \"message\": \"Google Drive API has not been used in project 1094288196958 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.\",\n        \"domain\": \"usageLimits\",\n        \"reason\": \"accessNotConfigured\",\n        \"extendedHelp\": \"https://console.developers.google.com\"\n      }\n    ],\n    \"status\": \"PERMISSION_DENIED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n        \"reason\": \"SERVICE_DISABLED\",\n        \"domain\": \"googleapis.com\",\n        \"metadata\": {\n          \"consumer\": \"projects/1094288196958\",\n          \"containerInfo\": \"1094288196958\",\n          \"serviceTitle\": \"Google Drive API\",\n          \"activationUrl\": \"https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958\",\n          \"service\": \"drive.googleapis.com\"\n        }\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.LocalizedMessage\",\n        \"locale\": \"en-US\",\n        \"message\": \"Google Drive API has not been used in project 1094288196958 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.\"\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.Help\",\n        \"links\": [\n          {\n            \"description\": \"Google developers console API activation\",\n            \"url\": \"https://console.developers.google.com/apis/api/drive.googleapis.com/overview?project=1094288196958\"\n          }\n        ]\n      }\n    ]\n  }\n}\n",
+          "status": "failed"
+        },
+        "email": {
+          "status": "completed",
+          "recipient": "finance-alerts@example.com",
+          "subject": "Automated FlowPilot Summary Report",
+          "sentAt": "2026-07-31T12:35:43.575Z",
+          "response": {
+            "message": "Email sent successfully"
+          }
+        },
+        "gmail": {
+          "message": "Email sent successfully",
+          "to": "finance-alerts@example.com",
+          "subject": "Automated FlowPilot Summary Report"
+        },
+        "node-4": {
+          "message": "Email sent successfully",
+          "to": "finance-alerts@example.com",
+          "subject": "Automated FlowPilot Summary Report"
+        }
+      }
+    },
+    "finished_at": "2026-07-31T12:35:43.576Z",
+    "summary": "**Executive Summary**\n\nRushika Ambati is a detail-oriented B.Pharmacy graduate and CPC-certified Medical Coder with a strong background in healthcare documentation, disease processes, and coding guidelines. She is currently pursuing her undergraduate degree at KVSR Siddhartha College of Pharmaceutical Sciences (2022-2026) and is seeking an opportunity to contribute to a healthcare organization through accurate coding, compliance, and continuous learning. With a focus on community leadership, research, and academic excellence, Rushika is confident in her ability to make a positive impact and become an asset to any organization.\n\n**Key Points**\n\n* Strong academic background with a focus on B.Pharmacy and CPC-certified Medical Coder\n* Proficient in healthcare documentation, disease processes, and coding guidelines\n* Proven research and presentation skills with multiple international conference participations\n* Experienced in team collaboration, time management, and problem-solving\n* Strong commitment to community leadership and continuous learning\n* Currently working on a project titled \"Neuroprotective Evaluation of Campesterol from Brassica oleracea in the Management of Digital Addiction Syndrome\"\n\n**Important Dates**\n\n* August 2025: Completed the certificate program on \"Role of AI & ML: A Revolution in Drug Development and Accelerating Biomedical Research\"\n* September 24, 2025: Participated in the DBT-CTEP sponsored Popular Lecture Series on \"Advances in Cell Biology and Biotechnology: From Molecular Insights to Biodiversity Conservation\"\n* January 2026: Secured First Prize for research presentation on \"Neuroprotective Evaluation of Campesterol from Brassica oleracea in the Management of Digital Addiction Syndrome\"\n\n**Action Items**\n\n* Continue developing skills in healthcare documentation, disease processes, and coding guidelines\n* Pursue opportunities to contribute to a healthcare organization through accurate coding, compliance, and continuous learning\n* Build on research and presentation skills by participating in multiple international conferences and events\n* Expand community leadership and collaboration efforts to make a positive impact\n* Stay up-to-date with industry developments and best practices through continuous learning and professional development.",
+    "page_count": 2,
+    "word_count": 549,
+    "file_name": "RUSHIKA CV Resume (1).pdf",
+    "drive_url": null,
+    "drive_file_id": null,
+    "drive_status": "failed",
+    "email_status": "completed",
+    "recipient": "finance-alerts@example.com",
+    "subject": "Automated FlowPilot Summary Report",
+    "sent_at": "2026-07-31T12:35:43.575Z",
+    "provider_response": {
+      "message": "Email sent successfully"
+    },
+    "error_message": null
+  }
+]

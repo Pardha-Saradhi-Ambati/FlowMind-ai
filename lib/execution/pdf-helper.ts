@@ -1,5 +1,16 @@
 import { readFile } from 'fs/promises';
 import { PDFParse } from 'pdf-parse';
+import * as path from 'path';
+import { pathToFileURL } from 'url';
+
+// Configure the worker path for pdfjs-dist
+try {
+  const workerPath = path.join(process.cwd(), 'node_modules', 'pdfjs-dist', 'legacy', 'build', 'pdf.worker.mjs');
+  const workerUrl = pathToFileURL(workerPath).href;
+  PDFParse.setWorker(workerUrl);
+} catch (workerErr: any) {
+  console.warn("Failed to set PDF worker source path dynamically:", workerErr);
+}
 
 export interface PdfParsedResult {
   text: string;

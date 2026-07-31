@@ -28,13 +28,20 @@ export async function GET(request: Request) {
         let refreshToken = "";
         let expiresAt = "";
 
+        const state = searchParams.get("state") || "";
+        const isGmail = state === "gmail" || state.startsWith("gmail");
+
         if (code === "mock_authorization_code") {
             // Simulated OAuth token response
-            accessToken = `mock_drive_access_token_${Math.random().toString(36).substring(7)}`;
-            refreshToken = `mock_drive_refresh_token_${Math.random().toString(36).substring(7)}`;
+            accessToken = isGmail 
+                ? `mock_gmail_access_token_${Math.random().toString(36).substring(7)}`
+                : `mock_drive_access_token_${Math.random().toString(36).substring(7)}`;
+            refreshToken = isGmail
+                ? `mock_gmail_refresh_token_${Math.random().toString(36).substring(7)}`
+                : `mock_drive_refresh_token_${Math.random().toString(36).substring(7)}`;
             // Expires in 1 hour
             expiresAt = new Date(Date.now() + 3600 * 1000).toISOString();
-            console.log("[Callback] Simulating Google Drive OAuth token exchange.");
+            console.log(`[Callback] Simulating ${isGmail ? 'Gmail' : 'Google Drive'} OAuth token exchange.`);
         } else {
             // Real OAuth token exchange
             const response = await fetch("https://oauth2.googleapis.com/token", {
@@ -66,14 +73,14 @@ export async function GET(request: Request) {
         // Save active integration to Database
         await saveIntegration({
             user_id: user.id,
-            provider: "google-drive",
+            provider: isGmail ? "gmail" : "google-drive",
             access_token: accessToken,
             refresh_token: refreshToken || null,
             expires_at: expiresAt || null,
             connected: true
         });
 
-        return NextResponse.redirect(`${origin}/integrations?connected=google-drive`);
+        return NextResponse.redirect(`${origin}/integrations?connected=${isGmail ? 'gmail' : 'google-drive'}`);
     } catch (error: any) {
         console.error("Failed inside callback redirect handler:", error);
         return NextResponse.json(

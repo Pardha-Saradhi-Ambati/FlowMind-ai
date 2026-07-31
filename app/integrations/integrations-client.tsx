@@ -55,9 +55,11 @@ interface Integration {
 export default function IntegrationsClient({
   user,
   initialDriveIntegration,
+  initialGmailIntegration,
 }: {
   user: any
   initialDriveIntegration: any
+  initialGmailIntegration: any
 }) {
   const [integrations, setIntegrations] = useState<Integration[]>([
     {
@@ -73,7 +75,8 @@ export default function IntegrationsClient({
       name: 'Gmail',
       description: 'Monitor incoming emails, parse attachments, and send automated email notifications.',
       icon: GmailIcon,
-      connected: false,
+      connected: initialGmailIntegration ? initialGmailIntegration.connected : false,
+      connectedAt: initialGmailIntegration && initialGmailIntegration.connected ? initialGmailIntegration.updated_at : null,
     },
     {
       id: 'slack',
@@ -125,6 +128,32 @@ export default function IntegrationsClient({
       } else {
         // Start Google OAuth flow via authorize endpoint redirect
         window.location.href = '/api/integrations/google/authorize'
+      }
+    } else if (id === 'gmail') {
+      const gmail = integrations.find((i) => i.id === 'gmail')
+      if (gmail && gmail.connected) {
+        // Disconnect integration via API POST
+        try {
+          const res = await fetch('/api/integrations/gmail/disconnect', {
+            method: 'POST',
+          })
+          if (res.ok) {
+            setIntegrations((prev) =>
+              prev.map((item) =>
+                item.id === 'gmail'
+                  ? { ...item, connected: false, connectedAt: null }
+                  : item
+              )
+            )
+          } else {
+            console.error('Failed to disconnect Gmail.')
+          }
+        } catch (err) {
+          console.error('Network error during Gmail disconnection:', err)
+        }
+      } else {
+        // Start Google OAuth flow via authorize endpoint redirect
+        window.location.href = '/api/integrations/gmail/authorize'
       }
     } else {
       // Mock toggle connection state for other integrations

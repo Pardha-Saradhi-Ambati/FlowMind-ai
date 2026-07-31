@@ -9,6 +9,8 @@ export const metadata: Metadata = {
 }
 
 export default function LoginPage() {
+  const githubEnabled = !!(process.env.GITHUB_CLIENT_ID || process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID);
+
   return (
     <main className="relative flex min-h-screen w-full flex-col bg-[#0b1120] text-white lg:flex-row">
       {/* Ambient background */}
@@ -22,7 +24,7 @@ export default function LoginPage() {
       </div>
 
       <LoginBrandPanel />
-      <LoginCard />
+      <LoginCard githubEnabled={githubEnabled} />
     </main>
   )
 }

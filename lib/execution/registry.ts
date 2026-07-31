@@ -40,3 +40,14 @@ registerExecutor('ocr', executeExtract);
 registerExecutor('extract', executeExtract);
 registerExecutor('pdf_extract', executeExtract);
 
+// AI generator node type aliases
+registerExecutor('webhook', executeTrigger);
+registerExecutor('pdf-upload', executeFileUpload);
+registerExecutor('ai-summary', executeAi);
+registerExecutor('gmail', executeNotification);
+registerExecutor('google-drive', executeStorage);
+registerExecutor('http', executeApi);
+registerExecutor('delay', executeTrigger);
+registerExecutor('condition', executeTrigger);
+
+
